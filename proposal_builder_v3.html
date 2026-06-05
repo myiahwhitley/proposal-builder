@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategic Proposal Builder — WEHCO Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#111111;--accent:#4d7c8a;--light:#e5eff1;
+  --gray-50:#f8f4ef;--gray-100:#f0ebe3;--gray-200:#dfd8ce;
+  --gray-400:#9a9088;--gray-600:#524f4a;--gray-800:#1a1715;
+  --green:#2E7D32;--warn-bg:#FFFBEB;--warn-border:#D97706;
+  --white:#FFF;--radius:4px;--shadow:0 2px 8px rgba(0,0,0,.06);
+}
+body{font-family:'Inter','Segoe UI',Arial,sans-serif;background:var(--gray-100);color:var(--gray-800);min-height:100vh;font-size:14px}
+
+/* ── Header ── */
+.hdr{background:var(--navy);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.hdr-logo{font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;opacity:.45;font-family:'Inter',sans-serif}
+.hdr-title{font-size:17px;font-weight:700;font-family:'Playfair Display',Georgia,serif;letter-spacing:.2px}
+
+/* ── Layout ── */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 49px)}
+
+/* ── Sidebar ── */
+.sidebar{background:var(--navy);padding:24px 0;position:sticky;top:49px;height:calc(100vh - 49px);overflow-y:auto}
+.nav-item{display:flex;align-items:flex-start;gap:12px;padding:12px 20px;cursor:pointer;border-left:3px solid transparent;transition:background .15s}
+.nav-item:hover{background:rgba(255,255,255,.07)}
+.nav-item.active{background:rgba(255,255,255,.1);border-left-color:#5BA3D9}
+.nav-dot{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.6);flex-shrink:0;margin-top:1px}
+.nav-item.done .nav-dot{background:#2E7D32;border-color:#4CAF50;color:#fff}
+.nav-item.active .nav-dot{background:#5BA3D9;border-color:#87C1E8;color:#fff}
+.nav-num{display:inline}.nav-check{display:none}
+.nav-item.done .nav-num{display:none}.nav-item.done .nav-check{display:inline}
+.nav-lbl{flex:1}
+.nav-step{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.35);display:block;margin-bottom:2px;font-family:'Inter',sans-serif}
+.nav-name{font-size:13px;font-weight:500;color:rgba(255,255,255,.85);line-height:1.3;font-family:'Inter',sans-serif}
+.nav-div{height:1px;background:rgba(255,255,255,.1);margin:12px 20px}
+
+/* ── Main ── */
+.main{padding:36px 44px;max-width:780px}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── Step header ── */
+.step-badge{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);display:block;margin-bottom:8px;font-family:'Inter',sans-serif}
+.step-title{font-size:28px;font-weight:700;color:var(--navy);margin-bottom:10px;font-family:'Playfair Display',Georgia,serif;line-height:1.2}
+.step-desc{font-size:14px;color:var(--gray-600);line-height:1.65;border-left:3px solid var(--accent);padding-left:14px;margin-bottom:28px}
+
+/* ── Form ── */
+.fg{margin-bottom:24px}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--gray-800);margin-bottom:5px}
+.hint{font-size:11px;color:var(--gray-400);display:block;margin-bottom:7px;line-height:1.5}
+.inp,.sel,.ta{width:100%;padding:9px 13px;border:1.5px solid var(--gray-200);border-radius:var(--radius);font-size:13px;font-family:'Inter','Segoe UI',Arial,sans-serif;color:var(--gray-800);background:var(--white);outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,124,138,.12)}
+.ta{resize:vertical;min-height:95px;line-height:1.6}
+.ta.tall{min-height:130px}
+.ta.xl{min-height:180px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+/* ── Checkboxes ── */
+.cb-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cb-grid.three{grid-template-columns:1fr 1fr 1fr}
+.cb-item{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:var(--radius);cursor:pointer;background:var(--white);transition:border-color .15s,background .15s;user-select:none}
+.cb-item:hover{border-color:var(--accent);background:var(--light)}
+.cb-item input[type=checkbox],.cb-item input[type=radio]{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin-top:1px}
+.cb-item span{font-size:13px;font-weight:500;color:var(--gray-800);line-height:1.35}
+.cb-item.sel-item{border-color:var(--accent);background:var(--light)}
+
+/* ── Channel cards ── */
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ch-card{border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:13px 15px;cursor:pointer;background:var(--white);transition:all .15s;user-select:none}
+.ch-card:hover{border-color:var(--accent)}
+.ch-card.sel-item{border-color:var(--accent);background:var(--light)}
+.ch-card input{display:none}
+.ch-name{font-size:13px;font-weight:700;color:var(--gray-800);margin-bottom:2px}
+.ch-desc{font-size:11px;color:var(--gray-400);line-height:1.4}
+.ch-min{font-size:11px;color:var(--green);font-weight:700;margin-top:5px}
+.ch-card.sel-item .ch-name{color:var(--navy)}
+.ch-section-hdr{grid-column:1/-1;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gray-400);padding:10px 0 4px;border-bottom:1px solid var(--gray-200);margin-bottom:2px}
+
+/* ── Toggle ── */
+.tog-wrap{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.tog{position:relative;width:44px;height:24px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-sl{position:absolute;inset:0;background:var(--gray-200);border-radius:12px;cursor:pointer;transition:background .2s}
+.tog-sl::before{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tog input:checked+.tog-sl{background:var(--accent)}
+.tog input:checked+.tog-sl::before{transform:translateX(20px)}
+.tog-lbl{font-size:13px;font-weight:600;color:var(--gray-800)}
+
+/* ── Audience card ── */
+.aud-card{border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:20px;background:var(--white);margin-bottom:14px}
+.aud-title{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:18px;font-family:'Playfair Display',Georgia,serif;letter-spacing:.2px}
+
+/* ── Section label ── */
+.sec-lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);border-bottom:2px solid var(--gray-200);padding-bottom:7px;margin:6px 0 16px}
+
+/* ── Callout ── */
+.callout{background:var(--light);border-left:4px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:13px 16px;margin-bottom:22px;font-size:13px;color:var(--gray-600);line-height:1.6}
+.callout strong{color:var(--navy)}
+
+/* ── Nav footer ── */
+.nav-footer{display:flex;align-items:center;justify-content:space-between;margin-top:36px;padding-top:20px;border-top:1px solid var(--gray-200)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'Inter',sans-serif;transition:all .15s;letter-spacing:.2px}
+.btn-sec{background:var(--white);color:var(--gray-600);border:1.5px solid var(--gray-200)}.btn-sec:hover{background:var(--gray-50);border-color:var(--gray-400)}
+.btn-pri{background:var(--navy);color:#fff}.btn-pri:hover{background:#333}
+.btn-gen{background:var(--navy);color:#fff;font-size:14px;padding:12px 28px;letter-spacing:.3px}.btn-gen:hover{background:#333}
+
+/* ── Budget rows ── */
+.bud-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px;align-items:end}
+.bud-row .fg{margin-bottom:0}
+
+/* ════════════════════════════════════════════════════
+   OUTPUT
+════════════════════════════════════════════════════ */
+.out-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px}
+.out-title{font-size:26px;font-weight:700;color:var(--navy);font-family:'Playfair Display',Georgia,serif}
+.out-sub{font-size:13px;color:var(--gray-400);margin-top:4px}
+.out-btns{display:flex;gap:8px;flex-shrink:0}
+.slide-list{display:flex;flex-direction:column;gap:18px}
+
+/* Slide card */
+.sc{background:var(--white);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+.sc-hdr{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--navy)}
+.sc-num{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.sc-info{flex:1}
+.sc-name{font-size:15px;font-weight:700;color:#fff;font-family:'Playfair Display',Georgia,serif;letter-spacing:.2px}
+.sc-purpose{font-size:11px;color:rgba(255,255,255,.55);font-style:italic;margin-top:2px}
+.sc-body{padding:20px}
+
+/* Content blocks */
+.cb2{margin-bottom:16px}.cb2:last-child{margin-bottom:0}
+.cb2-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:5px}
+.cb2-val{font-size:13px;color:var(--gray-800);line-height:1.65}
+.cb2-val.draft{background:var(--gray-50);border-left:3px solid var(--accent);padding:10px 14px;border-radius:0 var(--radius) var(--radius) 0;font-style:italic;white-space:pre-wrap}
+.cb2-list{list-style:none;padding:0}
+.cb2-list li{font-size:13px;color:var(--gray-800);line-height:1.6;padding:3px 0 3px 18px;position:relative}
+.cb2-list li::before{content:'→';position:absolute;left:0;color:var(--accent);font-weight:700}
+.warn-note{background:var(--warn-bg);border-left:3px solid var(--warn-border);padding:9px 13px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:#78350F;line-height:1.55;margin-top:14px}
+.warn-note strong{color:#451A03}
+
+/* Audience feedback boxes */
+.fb-warn{background:#FFFBEB;border-left:3px solid #D97706;padding:9px 14px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:#78350F;line-height:1.55;margin:6px 0}
+.fb-warn strong{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#D97706;display:block;margin-bottom:3px}
+.fb-insight{background:var(--light);border-left:3px solid var(--accent);padding:9px 14px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:var(--gray-600);line-height:1.55;margin:6px 0}
+.fb-insight strong{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--accent);display:block;margin-bottom:3px}
+.fb-channel{background:#F0FFF4;border-left:3px solid var(--green);padding:9px 14px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:#1B5E20;line-height:1.55;margin:6px 0}
+.fb-channel strong{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--green);display:block;margin-bottom:3px}
+
+/* 3-stage grid */
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.stg{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:12px}
+.stg-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);margin-bottom:5px}
+.stg-hl{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:5px;font-style:italic}
+.stg-det{font-size:11px;color:var(--gray-600);line-height:1.5}
+
+/* Budget table */
+.bud-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.bud-tbl th{text-align:left;padding:8px 10px;background:var(--navy);color:#fff;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bud-tbl td{padding:9px 10px;border-bottom:1px solid var(--gray-200);color:var(--gray-800)}
+.bud-tbl tr:nth-child(even) td{background:var(--gray-50)}
+
+/* Product split table */
+.split-wrap{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;margin-top:10px}
+.split-hdr{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--accent);margin-bottom:8px}
+.split-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.split-tbl td{padding:6px 8px;border-bottom:1px solid var(--gray-200);vertical-align:top}
+.split-tbl tr:last-child td{border-bottom:none;font-weight:700}
+.split-tbl .s-prod{color:var(--gray-800)}
+.split-tbl .s-note{font-size:10px;color:var(--gray-400);font-style:italic}
+.split-tbl .s-min{color:var(--green);font-weight:600;white-space:nowrap}
+.split-tbl .s-flex{color:var(--accent);font-weight:600;white-space:nowrap}
+.split-tbl .s-total{color:var(--navy)}
+.split-ok{color:var(--green)}
+.split-warn{color:#D97706}
+
+/* Scope table */
+.scope-tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.scope-tbl td{padding:10px 12px;border-bottom:1px solid var(--gray-200);vertical-align:top}
+.scope-tbl tr:last-child td{border-bottom:none}
+.scope-tbl .sk{font-weight:700;color:var(--navy);width:35%;background:var(--gray-50)}
+.scope-tbl .sv{color:var(--gray-800);font-style:italic}
+
+/* Notes-derived feedback */
+.fb-notes{background:#F3F0FF;border-left:3px solid #7C3AED;padding:9px 14px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:#3B1A6E;line-height:1.55;margin:6px 0}
+.fb-notes strong{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:#7C3AED;display:block;margin-bottom:3px}
+
+/* ── Message chips ── */
+.chip{background:var(--gray-100);border:1.5px solid var(--gray-200);border-radius:20px;padding:5px 13px;font-size:12px;font-family:inherit;color:var(--gray-600);cursor:pointer;transition:all .15s;font-style:italic}
+.chip:hover{border-color:var(--accent);background:var(--light);color:var(--navy)}
+.chip.active{border-color:var(--accent);background:var(--light);color:var(--navy);font-weight:600}
+
+/* ── API key button ── */
+.btn-key{background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.18);border-radius:var(--radius);padding:6px 13px;font-size:11px;font-weight:600;cursor:pointer;margin-left:auto;display:flex;align-items:center;gap:6px;letter-spacing:.4px;font-family:'Inter',sans-serif}
+.btn-key:hover{background:rgba(255,255,255,.2)}
+.key-dot{width:7px;height:7px;border-radius:50%;background:var(--gray-400)}
+.key-dot.on{background:#4CAF50}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;padding:28px 32px;max-width:460px;width:90%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.modal-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px;font-family:'Playfair Display',Georgia,serif}
+.modal-desc{font-size:13px;color:var(--gray-600);margin-bottom:20px;line-height:1.65}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+/* ── Loading overlay ── */
+.loading-overlay{position:fixed;inset:0;background:rgba(27,58,92,.9);z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.loading-spinner{width:48px;height:48px;border:4px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+.loading-text{color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px}
+.loading-sub{color:rgba(255,255,255,.55);font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── AI output ── */
+.ai-output{font-size:13.5px;line-height:1.75;color:var(--gray-800)}
+.ai-output h2{font-size:17px;font-weight:700;color:#fff;margin:28px 0 10px;padding:14px 20px;background:var(--navy);border-radius:4px 4px 0 0;font-family:'Playfair Display',Georgia,serif}
+.ai-output h2:first-child{margin-top:0}
+.ai-output .ai-slide{background:#fff;border-radius:10px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.ai-output .ai-slide-body{padding:20px}
+.ai-output h3{font-size:14px;font-weight:700;color:var(--accent);margin:14px 0 5px;text-transform:uppercase;letter-spacing:.6px;font-size:10px}
+.ai-output p{margin-bottom:10px;color:var(--gray-800)}
+.ai-output ul{padding-left:18px;margin-bottom:10px}
+.ai-output li{margin-bottom:5px;color:var(--gray-800)}
+.ai-output strong{color:var(--navy)}
+.ai-output em{color:var(--gray-600);font-style:italic}
+.ai-output hr{border:none;border-top:2px solid var(--gray-200);margin:8px 0 0}
+.ai-build-note{background:var(--warn-bg);border-left:3px solid var(--warn-border);padding:9px 13px;border-radius:0 var(--radius) var(--radius) 0;font-size:12px;color:#78350F;margin:12px 0 0}
+.ai-badge{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:20px;margin-bottom:4px}
+
+@media print{
+  .hdr,.sidebar,.nav-footer,.btn{display:none!important}
+  .layout{grid-template-columns:1fr}
+  .main{padding:0;max-width:100%}
+  .sc{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .row,.cb-grid,.ch-grid,.stages,.bud-row{grid-template-columns:1fr}
+  .main{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <span class="hdr-logo">WEHCO Media</span>
+  <span class="hdr-title">Strategic Proposal Builder</span>
+  <button class="btn-key" onclick="showKeyModal()">⚙ AI Settings <span class="key-dot" id="keyDot"></span></button>
+</header>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="keyModal" style="display:none" onclick="if(event.target===this)closeKeyModal()">
+  <div class="modal">
+    <div class="modal-title">⚙ AI Settings</div>
+    <p class="modal-desc">Connect to Claude via Airia for AI-powered proposal generation. Your API key is stored in memory for this session only — never saved or shared.</p>
+    <div class="fg" style="margin-bottom:0"><label class="lbl" for="apiKeyInput">Airia API Key</label>
+      <input id="apiKeyInput" class="inp" type="password" placeholder="Paste your Airia API key…"></div>
+    <div class="modal-footer">
+      <button class="btn btn-sec" onclick="closeKeyModal()">Cancel</button>
+      <button class="btn btn-pri" onclick="saveApiKey()">Save & Use Claude</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" style="display:none">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Claude is building your proposal…</div>
+  <div class="loading-sub">This usually takes 20–40 seconds for a full plan</div>
+</div>
+
+<div class="layout">
+<aside class="sidebar">
+  <nav>
+    <div class="nav-item active" id="nav1" onclick="goTo(1)">
+      <div class="nav-dot"><span class="nav-num">1</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 1</span><span class="nav-name">Client & Campaign Basics</span></div>
+    </div>
+    <div class="nav-item" id="nav2" onclick="goTo(2)">
+      <div class="nav-dot"><span class="nav-num">2</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 2</span><span class="nav-name">The Market Opportunity</span></div>
+    </div>
+    <div class="nav-item" id="nav3" onclick="goTo(3)">
+      <div class="nav-dot"><span class="nav-num">3</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 3</span><span class="nav-name">Target Audience</span></div>
+    </div>
+    <div class="nav-item" id="nav4" onclick="goTo(4)">
+      <div class="nav-dot"><span class="nav-num">4</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 4</span><span class="nav-name">Channels & Strategy</span></div>
+    </div>
+    <div class="nav-item" id="nav5" onclick="goTo(5)">
+      <div class="nav-dot"><span class="nav-num">5</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 5</span><span class="nav-name">Messaging Direction</span></div>
+    </div>
+    <div class="nav-item" id="nav6" onclick="goTo(6)">
+      <div class="nav-dot"><span class="nav-num">6</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 6</span><span class="nav-name">Investment Structure</span></div>
+    </div>
+    <div class="nav-item" id="nav7" onclick="goTo(7)">
+      <div class="nav-dot"><span class="nav-num">7</span><span class="nav-check">✓</span></div>
+      <div class="nav-lbl"><span class="nav-step">Step 7</span><span class="nav-name">Notes & Additions</span></div>
+    </div>
+    <div class="nav-div"></div>
+    <div class="nav-item" onclick="generate()">
+      <div class="nav-dot" style="background:rgba(46,125,50,.3);border-color:#4CAF50"><span style="color:#4CAF50;font-size:13px">▶</span></div>
+      <div class="nav-lbl"><span class="nav-step">Final</span><span class="nav-name" style="color:rgba(255,255,255,.9)">Generate Proposal Plan</span></div>
+    </div>
+  </nav>
+</aside>
+
+<main class="main">
+
+<!-- ══ STEP 1 ══════════════════════════════════════════════════════════════ -->
+<div class="panel active" id="p1">
+  <span class="step-badge">Step 1 of 7</span>
+  <h2 class="step-title">Client & Campaign Basics</h2>
+  <p class="step-desc">Pull these directly from the RFP form. These answers frame every slide that follows.</p>
+
+  <div class="row">
+    <div class="fg"><label class="lbl" for="clientName">Advertiser / Client Name</label>
+      <input id="clientName" class="inp" placeholder="Client or advertiser name"></div>
+    <div class="fg"><label class="lbl" for="industry">Industry / Category</label>
+      <select id="industry" class="sel">
+        <option value="">Select one…</option>
+        <option>Healthcare</option><option>Financial Services / Banking</option>
+        <option>Retail</option><option>Restaurant / Food & Beverage</option>
+        <option>Real Estate / Mortgage</option><option>Legal Services</option>
+        <option>Automotive</option><option>Entertainment / Events</option>
+        <option>Education</option><option>Home Services</option>
+        <option>Nonprofit</option><option>Technology</option><option>Other</option>
+      </select></div>
+  </div>
+
+  <div class="row">
+    <div class="fg"><label class="lbl" for="budget">Estimated Monthly Budget</label>
+      <select id="budget" class="sel">
+        <option value="">Select range…</option>
+        <option>Under $2,000</option><option>$2,000–$5,000</option>
+        <option>$5,000–$10,000</option><option>$10,000–$15,000</option>
+        <option>$15,000–$25,000</option><option>$25,000+</option>
+      </select></div>
+    <div class="fg"><label class="lbl" for="geo">Target Geography</label>
+      <input id="geo" class="inp" placeholder="City, zip, state, DMA, county, etc."></div>
+  </div>
+
+  <div class="fg"><label class="lbl">What type of campaign is this? <span style="font-weight:400;color:var(--gray-400)">(check all that apply)</span></label>
+    <div class="cb-grid">
+      <label class="cb-item"><input type="checkbox" value="New location or business launch" onchange="syncCb(this)"><span>New location or business launch</span></label>
+      <label class="cb-item"><input type="checkbox" value="Brand awareness / market presence" onchange="syncCb(this)"><span>Brand awareness / market presence</span></label>
+      <label class="cb-item"><input type="checkbox" value="Competitive disruption or conquest" onchange="syncCb(this)"><span>Competitive disruption or conquest</span></label>
+      <label class="cb-item"><input type="checkbox" value="Lead generation / direct response" onchange="syncCb(this)"><span>Lead generation / direct response</span></label>
+      <label class="cb-item"><input type="checkbox" value="Seasonal or time-sensitive push" onchange="syncCb(this)"><span>Seasonal or time-sensitive push</span></label>
+      <label class="cb-item"><input type="checkbox" value="Reputation or trust building" onchange="syncCb(this)"><span>Reputation or trust building</span></label>
+      <label class="cb-item"><input type="checkbox" value="Strictly leads / Google Ads only" onchange="syncCb(this)"><span>Strictly leads / Google Ads only</span></label>
+      <label class="cb-item"><input type="checkbox" id="campOtherCb" value="Other" onchange="syncCb(this);toggleCampOther(this)"><span>Other</span></label>
+    </div>
+    <div id="campOtherWrap" style="display:none;margin-top:10px">
+      <input id="campOtherText" class="inp" placeholder="Briefly describe the campaign type…">
+    </div>
+  </div>
+
+  <div class="fg"><label class="lbl" for="curMedia">Media they currently run <span style="font-weight:400;color:var(--gray-400)">(from RFP)</span></label>
+    <input id="curMedia" class="inp" placeholder="e.g., Facebook, Billboards, Print"></div>
+
+  <div class="nav-footer">
+    <span></span>
+    <button class="btn btn-pri" onclick="next(1)">Next: The Market Opportunity →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 2 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p2">
+  <span class="step-badge">Step 2 of 7</span>
+  <h2 class="step-title">The Market Opportunity</h2>
+  <p class="step-desc">This is the slide that earns trust before you've recommended anything. It shows the client you understand their market — not just their media buy. The answers here need to be specific to this client. Generic answers make generic proposals.</p>
+
+  <div class="callout"><strong>What you're building:</strong> The "Problem / Opportunity" slide. Answer each question in 1–2 sentences. If your answer could apply to a different client in the same industry, it's not specific enough yet.</div>
+
+  <div class="fg"><label class="lbl" for="mktGap">What's the gap no one's filling locally?</label>
+    <span class="hint">What does this market lack that this client can provide? Think: service, proximity, price, speed, trust. One to two sentences max.</span>
+    <textarea id="mktGap" class="ta" placeholder="e.g., No walk-in clinic within 20 miles offers wellness services — residents either drive to Chattanooga or skip preventative care entirely."></textarea></div>
+
+  <div class="fg"><label class="lbl" for="mktCurrent">What are customers currently doing instead?</label>
+    <span class="hint">Where do they go today? What's the workaround they're settling for? This is the habit the campaign has to break.</span>
+    <textarea id="mktCurrent" class="ta" placeholder="e.g., Driving 25–30 minutes to Chattanooga, waiting weeks for a primary care appointment, or using the ER for non-emergencies."></textarea></div>
+
+  <div class="fg"><label class="lbl" for="mktWin">What changes if this client captures that gap?</label>
+    <span class="hint">What does winning look like for them — and what do their competitors lose? This is the "why now" behind the campaign.</span>
+    <textarea id="mktWin" class="ta" placeholder="e.g., They become the default local healthcare option before a competitor establishes that position. First-mover brand recognition in this category is hard to displace once it's built."></textarea></div>
+
+  <div class="fg"><label class="lbl" for="competitors">Top competitors</label>
+    <span class="hint">Name them + what they do or don't offer. Specific competitors make a stronger proposal than "the competition."</span>
+    <textarea id="competitors" class="ta" placeholder="e.g., AFC Urgent Care (no wellness component, no local ownership), area primary care offices (2–3 week wait times), Chattanooga clinics (distance is the barrier)."></textarea></div>
+
+  <div class="fg"><label class="lbl">Is there a specific timing window? <span style="font-weight:400;color:var(--gray-400)">(check all that apply)</span></label>
+    <div class="cb-grid">
+      <label class="cb-item"><input type="checkbox" value="New competitor entering the market" onchange="syncCb(this)"><span>New competitor entering the market</span></label>
+      <label class="cb-item"><input type="checkbox" value="Competitor disruption (merger, closure, rebrand)" onchange="syncCb(this)"><span>Competitor disruption (merger, closure, rebrand)</span></label>
+      <label class="cb-item"><input type="checkbox" value="Client opening a new location or service" onchange="syncCb(this)"><span>Client opening a new location or service</span></label>
+      <label class="cb-item"><input type="checkbox" value="Seasonal demand spike approaching" onchange="syncCb(this)"><span>Seasonal demand spike approaching</span></label>
+      <label class="cb-item"><input type="checkbox" value="Category growing faster than current providers" onchange="syncCb(this)"><span>Category growing faster than current providers</span></label>
+      <label class="cb-item"><input type="checkbox" value="Consumer behavior shift in the category" onchange="syncCb(this)"><span>Consumer behavior shift in the category</span></label>
+    </div>
+  </div>
+
+  <div class="fg" style="margin-top:6px">
+    <label class="cb-item" style="display:inline-flex;width:auto;cursor:pointer">
+      <input type="checkbox" id="mktNeedResearch" onchange="syncCb(this)" style="width:15px;height:15px;accent-color:var(--accent);margin-top:1px">
+      <span style="font-size:13px;font-weight:500;color:var(--gray-800);margin-left:9px">I still need to research this market — flag it in my output</span>
+    </label>
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(2)">← Back</button>
+    <button class="btn btn-pri" onclick="next(2)">Next: Target Audience →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 3 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p3">
+  <span class="step-badge">Step 3 of 7</span>
+  <h2 class="step-title">Target Audience</h2>
+  <p class="step-desc">Describe audiences by who they are and the moment they're in — not age and gender. If you can't write an ad for them from this description, it's not specific enough yet.</p>
+
+  <div id="audienceList"></div>
+
+  <div style="margin-top:6px">
+    <button class="btn btn-sec" onclick="addAudience()" style="font-size:12px;padding:8px 16px">+ Add another audience</button>
+  </div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(3)">← Back</button>
+    <button class="btn btn-pri" onclick="next(3)">Next: Channels →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 4 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p4">
+  <span class="step-badge">Step 4 of 7</span>
+  <h2 class="step-title">Channels & Strategy</h2>
+  <p class="step-desc">Choose channels based on what the strategy needs — not just what was requested on the RFP. Each channel should have a defined role. Minimums shown are Flypaper monthly rates.</p>
+
+  <div class="callout"><strong>Reminder:</strong> If a channel doesn't serve a specific strategic function in this campaign, it shouldn't be in the proposal. Be ready to explain why each one is there.</div>
+
+  <div class="fg"><label class="lbl">Which channels are you recommending?</label>
+    <div class="ch-grid">
+
+      <div class="ch-section-hdr">Display &amp; Video</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Programmatic Display">
+        <div class="ch-name">Programmatic Display</div>
+        <div class="ch-desc">Behavior-targeted display across web + app inventory</div>
+        <div class="ch-min">$799 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Programmatic Video">
+        <div class="ch-name">Programmatic Video</div>
+        <div class="ch-desc">Pre-roll + outstream video — high-impact awareness</div>
+        <div class="ch-min">$799 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Native Advertising">
+        <div class="ch-name">Native Advertising</div>
+        <div class="ch-desc">Content-style ads in editorial environments — less interruptive</div>
+        <div class="ch-min">$1,000 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Connected TV">
+        <div class="ch-name">Connected TV (CTV)</div>
+        <div class="ch-desc">Streaming TV placements via Trade Desk / Paramount</div>
+        <div class="ch-min">$1,500 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="YouTube">
+        <div class="ch-name">YouTube</div>
+        <div class="ch-desc">Pre-roll + skippable video storytelling on YouTube</div>
+        <div class="ch-min">$999 / mo minimum</div>
+      </label>
+
+      <div class="ch-section-hdr">Social</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Paid Social — Meta">
+        <div class="ch-name">Paid Social — Meta</div>
+        <div class="ch-desc">Facebook + Instagram — community storytelling, education</div>
+        <div class="ch-min">$799 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Paid Social — Reddit">
+        <div class="ch-name">Paid Social — Reddit</div>
+        <div class="ch-desc">Research-intent, community-based contextual reach</div>
+        <div class="ch-min">$1,500 / mo minimum</div>
+      </label>
+
+      <div class="ch-section-hdr">Search</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="SEM / Google Search">
+        <div class="ch-name">SEM / Google Search</div>
+        <div class="ch-desc">Capture high-intent, in-market searches</div>
+        <div class="ch-min">$799 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Local Service Ads">
+        <div class="ch-name">Local Service Ads</div>
+        <div class="ch-desc">Google pay-per-lead for local service categories</div>
+        <div class="ch-min">$500 / mo minimum</div>
+      </label>
+
+      <div class="ch-section-hdr">Audio &amp; Out-of-Home</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Audio">
+        <div class="ch-name">Audio / Streaming Radio</div>
+        <div class="ch-desc">Streaming audio + podcast adjacency</div>
+        <div class="ch-min">$1,300 / mo minimum</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Digital OOH">
+        <div class="ch-name">Digital Out of Home</div>
+        <div class="ch-desc">Digital billboard + screen placements</div>
+        <div class="ch-min">$1,000 / mo minimum</div>
+      </label>
+
+      <div class="ch-section-hdr">Email &amp; Direct</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Targeted Email">
+        <div class="ch-name">Targeted Email</div>
+        <div class="ch-desc">Permission-based sends to curated third-party lists</div>
+        <div class="ch-min">$1,500 / mo minimum</div>
+      </label>
+
+      <div class="ch-section-hdr">Local / O&amp;O</div>
+
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Local Display">
+        <div class="ch-name">Local Display</div>
+        <div class="ch-desc">Display + newsletter + section sponsorship on timesfreepress.com</div>
+        <div class="ch-min">Custom quote</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Branded Content Package">
+        <div class="ch-name">Branded Content Package</div>
+        <div class="ch-desc">Sponsored editorial content on timesfreepress.com</div>
+        <div class="ch-min">Custom quote</div>
+      </label>
+      <label class="ch-card" onclick="toggleCh(this)">
+        <input type="checkbox" value="Print / Replica">
+        <div class="ch-name">Print / Replica</div>
+        <div class="ch-desc">Chattanooga Times Free Press print + digital replica</div>
+        <div class="ch-min">Custom rate</div>
+      </label>
+
+    </div>
+    <div style="margin-top:10px"><input id="chCustom" class="inp" placeholder="Other channel not listed above…"></div>
+  </div>
+
+  <div class="fg" style="margin-top:8px"><label class="lbl">Foundation add-ons to consider <span style="font-weight:400;color:var(--gray-400)">(not channels — supporting products)</span></label>
+    <div class="cb-grid">
+      <label class="cb-item"><input type="checkbox" value="Online Presence ($649/mo)" onchange="syncCb(this)"><span>Online Presence — $649/mo<br><small style="color:var(--gray-400)">Managed local listings + directory visibility</small></span></label>
+      <label class="cb-item"><input type="checkbox" value="Review Management ($199/mo)" onchange="syncCb(this)"><span>Review Management — $199/mo<br><small style="color:var(--gray-400)">Monitor + respond to reviews</small></span></label>
+      <label class="cb-item"><input type="checkbox" value="Lead Page ($200/mo)" onchange="syncCb(this)"><span>Lead Page — $200/mo<br><small style="color:var(--gray-400)">Dedicated campaign landing page</small></span></label>
+    </div>
+  </div>
+
+  <div class="fg"><label class="lbl" for="approach">Campaign approach</label>
+    <select id="approach" class="sel" onchange="syncApproach()">
+      <option value="phased">Phased — channels activate in stages as the strategy builds</option>
+      <option value="always-on">Always-on — all channels running from the start</option>
+      <option value="seasonal">Seasonal — concentrated burst with specific timing</option>
+    </select>
+  </div>
+
+  <div class="fg"><label class="lbl" for="keywords">If using Search: key search intent areas</label>
+    <span class="hint">What are consumers searching for that this client should capture? Include category terms, competitor names, and specific services.</span>
+    <textarea id="keywords" class="ta" placeholder="e.g., walk-in clinic near me, urgent care Ringgold, wellness clinic North Georgia, holistic healthcare…"></textarea></div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(4)">← Back</button>
+    <button class="btn btn-pri" onclick="next(4)">Next: Messaging →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 5 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p5">
+  <span class="step-badge">Step 5 of 7</span>
+  <h2 class="step-title">Messaging Direction</h2>
+  <p class="step-desc">One unified message that runs through every channel. The goal isn't a tagline — it's the reaction you want someone to have after seeing any ad in this campaign.</p>
+
+  <div class="fg">
+    <label class="lbl" for="coreMes">What's the ONE reaction you want someone to have after seeing any ad?</label>
+    <span class="hint">Not a tagline — a thought or feeling. Click a starter below or write your own.</span>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px" id="mesChips">
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"I didn't know they were right here."</button>
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"That's exactly what I've been looking for."</button>
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"I can trust these people."</button>
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"This is the local option I didn't know I had."</button>
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"They get it — they're not like the big chains."</button>
+      <button type="button" class="chip" onclick="setChip(this, 'coreMes')">"I need to call them."</button>
+    </div>
+    <textarea id="coreMes" class="ta" placeholder="Write your own or use a starter above…"></textarea>
+  </div>
+
+  <div class="fg"><label class="lbl" for="diff">What genuinely sets this client apart from every competitor you listed in Step 2?</label>
+    <span class="hint">Skip the tagline. What does this client offer or do that the others don't — specifically?</span>
+    <textarea id="diff" class="ta" placeholder="e.g., The only walk-in clinic in Ringgold that also offers holistic wellness — a healthcare AND wellness destination, not just another urgent care."></textarea></div>
+
+  <div class="fg"><label class="lbl">What tone fits this client and this moment? <span style="font-weight:400;color:var(--gray-400)">(check all that apply)</span></label>
+    <div class="cb-grid">
+      <label class="cb-item"><input type="checkbox" value="Trustworthy and stable" onchange="syncCb(this)"><span>Trustworthy and stable</span></label>
+      <label class="cb-item"><input type="checkbox" value="Warm and community-focused" onchange="syncCb(this)"><span>Warm and community-focused</span></label>
+      <label class="cb-item"><input type="checkbox" value="Bold and disruptive" onchange="syncCb(this)"><span>Bold and disruptive</span></label>
+      <label class="cb-item"><input type="checkbox" value="Educational and expert" onchange="syncCb(this)"><span>Educational and expert</span></label>
+      <label class="cb-item"><input type="checkbox" value="Urgent and time-sensitive" onchange="syncCb(this)"><span>Urgent and time-sensitive</span></label>
+      <label class="cb-item"><input type="checkbox" value="Personal and approachable" onchange="syncCb(this)"><span>Personal and approachable</span></label>
+    </div>
+  </div>
+
+  <div class="fg"><label class="lbl" for="creative">Creative direction notes <span style="font-weight:400;color:var(--gray-400)">(optional)</span></label>
+    <span class="hint">Anything about visuals, copy themes, or what kind of imagery/stories would resonate</span>
+    <textarea id="creative" class="ta" placeholder="e.g., Real providers and real community members — avoid generic stock healthcare imagery. Lean into the local story and the building itself."></textarea></div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(5)">← Back</button>
+    <button class="btn btn-pri" onclick="next(5)">Next: Investment →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 6 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p6">
+  <span class="step-badge">Step 6 of 7</span>
+  <h2 class="step-title">Investment Structure</h2>
+  <p class="step-desc">Budget should be presented as a strategic recommendation — not a menu. Each option or phase should add something meaningful, not just more spend on the same channels.</p>
+
+  <div class="fg"><label class="lbl">How should the budget be structured?</label>
+    <div class="callout" style="margin-bottom:14px;font-size:12px"><strong>How to choose:</strong> Use <strong>Phased</strong> when the client is new to digital or you want to show how the strategy builds over time. Use <strong>Option-based</strong> when the client is deciding between investment levels — show them what each unlocks. Use <strong>Single recommendation</strong> when you know exactly what they need and want to present one clear answer.</div>
+    <div class="cb-grid three">
+      <label class="cb-item" id="bt-phased"><input type="radio" name="bt" value="phased" checked onchange="setBudgetType('phased')"><span><strong>Phased</strong><br><small style="color:var(--gray-400)">Strategy builds in stages over time — channels activate as momentum grows</small></span></label>
+      <label class="cb-item" id="bt-options"><input type="radio" name="bt" value="options" onchange="setBudgetType('options')"><span><strong>Option-based</strong><br><small style="color:var(--gray-400)">2–3 tiers the client can choose between — each adds a new strategic capability</small></span></label>
+      <label class="cb-item" id="bt-single"><input type="radio" name="bt" value="single" onchange="setBudgetType('single')"><span><strong>Single recommendation</strong><br><small style="color:var(--gray-400)">One clear recommendation — the right answer for this client, not a menu</small></span></label>
+    </div>
+  </div>
+
+  <div id="phased-inputs">
+    <div class="sec-lbl">Phase Details</div>
+    <span class="hint" style="display:block;margin-bottom:12px">List the channels in each phase and the monthly budget for that phase. Phase 1 is the foundation — add channels in later phases as strategy builds.</span>
+    <div class="bud-row"><div class="fg"><label class="lbl">Phase 1 — Foundation channels</label><input class="inp ph-ch" placeholder="e.g., Brand awareness + social (Programmatic Display, Paid Social)"></div><div class="fg"><label class="lbl">Monthly Budget</label><input class="inp ph-bu" placeholder="$2,500"></div></div>
+    <div class="bud-row"><div class="fg"><label class="lbl">Phase 2 — Add intent capture</label><input class="inp ph-ch" placeholder="e.g., Add search to capture demand created by Phase 1 (add SEM)"></div><div class="fg"><label class="lbl">Monthly Budget</label><input class="inp ph-bu" placeholder="$5,000"></div></div>
+    <div class="bud-row"><div class="fg"><label class="lbl">Phase 3 — Scale or expand <span style="font-weight:400;color:var(--gray-400)">(optional)</span></label><input class="inp ph-ch" placeholder="e.g., Add video or streaming for full-funnel coverage (add CTV, Email)"></div><div class="fg"><label class="lbl">Monthly Budget</label><input class="inp ph-bu" placeholder="$9,000"></div></div>
+  </div>
+
+  <div id="options-inputs" style="display:none">
+    <div class="sec-lbl">Option Details</div>
+    <div class="callout" style="margin-bottom:16px"><strong>Important:</strong> Each option should unlock a new strategic capability — not just more spend on the same channels. Name them by what they add, not Good / Better / Best.</div>
+    <div class="bud-row"><div class="fg"><label class="lbl">Option 1 — Core strategy</label><input class="inp op-ch" placeholder="e.g., Brand awareness + social (what this gets them at entry level)"></div><div class="fg"><label class="lbl">Monthly Total</label><input class="inp op-bu" placeholder="$3,500"></div></div>
+    <div class="bud-row"><div class="fg"><label class="lbl">Option 2 — Add a capability</label><input class="inp op-ch" placeholder="e.g., Core + search capture (what the upgrade unlocks)"></div><div class="fg"><label class="lbl">Monthly Total</label><input class="inp op-bu" placeholder="$5,500"></div></div>
+    <div class="bud-row"><div class="fg"><label class="lbl">Option 3 — Full strategy <span style="font-weight:400;color:var(--gray-400)">(optional)</span></label><input class="inp op-ch" placeholder="e.g., Full funnel — awareness + search + video"></div><div class="fg"><label class="lbl">Monthly Total</label><input class="inp op-bu" placeholder="$9,000"></div></div>
+  </div>
+
+  <div id="single-inputs" style="display:none">
+    <div class="sec-lbl">Recommendation Details</div>
+    <span class="hint" style="display:block;margin-bottom:12px">List all recommended channels and the total monthly budget. This is your one clear recommendation — be confident in it.</span>
+    <div class="bud-row"><div class="fg"><label class="lbl">Recommended channels</label><input class="inp" id="sin-ch" placeholder="e.g., Programmatic Display + Paid Social + SEM"></div><div class="fg"><label class="lbl">Monthly Total</label><input class="inp" id="sin-bu" placeholder="$6,000"></div></div>
+  </div>
+
+  <div class="fg" style="margin-top:8px"><label class="lbl" for="budNotes">Additional budget context <span style="font-weight:400;color:var(--gray-400)">(optional)</span></label>
+    <textarea id="budNotes" class="ta" placeholder="e.g., Creative fees are separate. Minimum 3-month commitment recommended. Client has flexibility to scale in month 3."></textarea></div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(6)">← Back</button>
+    <button class="btn btn-pri" onclick="next(6)">Next: Notes & Additions →</button>
+  </div>
+</div>
+
+<!-- ══ STEP 7 ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="p7">
+  <span class="step-badge">Step 7 of 7</span>
+  <h2 class="step-title">Notes & Additions</h2>
+  <p class="step-desc">Anything that doesn't fit neatly into the structure above — additional context, client-specific nuances, creative hypotheses, things to research before the meeting, or open questions.</p>
+
+  <div class="callout"><strong>This is your catch-all.</strong> Red flags you noticed in the RFP, things the rep mentioned verbally, slides you want to add, questions you still need answered. These notes will appear at the end of your Proposal Plan as a working section.</div>
+
+  <div class="fg"><label class="lbl" for="proposalNotes">Open notes</label>
+    <span class="hint">Free-write. Use bullets, fragments, questions — whatever form is useful. This is for you.</span>
+    <textarea id="proposalNotes" class="ta xl" placeholder="e.g.,
+— Client mentioned they're opening a second location in 6 months — ask if we should plan for that in Phase 3
+— Rep said client has existing Facebook page with decent following — worth referencing in social strategy
+— Need to check if Legal Services category applies for LSA eligibility
+— Consider adding a seasonal back-to-school angle if timing aligns
+— Client had a bad experience with a previous agency around reporting — make sure we address that upfront"></textarea></div>
+
+  <div class="fg"><label class="lbl" for="openQuestions">Open questions / things to verify before finalizing</label>
+    <span class="hint">What do you still need to confirm before this proposal is ready to present?</span>
+    <textarea id="openQuestions" class="ta" placeholder="e.g.,
+— Does client have creative assets, or do we need to build?
+— Confirm geo targeting boundaries — Catoosa only or include Walker + Dade counties?
+— What's the rep's timeline — is there a presentation date set?"></textarea></div>
+
+  <div class="nav-footer">
+    <button class="btn btn-sec" onclick="prev(7)">← Back</button>
+    <button class="btn btn-gen" onclick="generate()">▶ Generate Proposal Plan</button>
+  </div>
+</div>
+
+<!-- ══ OUTPUT ══════════════════════════════════════════════════════════════ -->
+<div class="panel" id="pOut">
+  <div class="out-hdr">
+    <div>
+      <div class="out-title">Proposal Plan</div>
+      <div class="out-sub" id="outSub"></div>
+    </div>
+    <div class="out-btns">
+      <button class="btn btn-sec" onclick="goTo(1)">← Edit Answers</button>
+      <button class="btn btn-pri" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div class="slide-list" id="slideList"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── Navigation ─────────────────────────────────────────────────────────────
+let cur = 1, budType = 'phased', audCount = 0;
+
+function goTo(n) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  if (n === 'out') {
+    document.getElementById('pOut').classList.add('active');
+  } else {
+    document.getElementById('p' + n).classList.add('active');
+    const ni = document.getElementById('nav' + n);
+    if (ni) ni.classList.add('active');
+    cur = n;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function next(n) { markDone(n); goTo(n + 1); }
+function prev(n) { goTo(n - 1); }
+
+function markDone(n) {
+  const el = document.getElementById('nav' + n);
+  if (el) el.classList.add('done');
+}
+
+// ── Checkbox sync ──────────────────────────────────────────────────────────
+function syncCb(input) {
+  input.closest('.cb-item').classList.toggle('sel-item', input.checked);
+}
+
+// ── Channel card toggle ────────────────────────────────────────────────────
+function toggleCh(card) {
+  event.preventDefault();
+  const cb = card.querySelector('input');
+  cb.checked = !cb.checked;
+  card.classList.toggle('sel-item', cb.checked);
+}
+
+// ── Campaign "Other" toggle ────────────────────────────────────────────────
+function toggleCampOther(cb) {
+  document.getElementById('campOtherWrap').style.display = cb.checked ? 'block' : 'none';
+}
+
+// ── Message chips ──────────────────────────────────────────────────────────
+function setChip(btn, fieldId) {
+  document.querySelectorAll('#mesChips .chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const raw = btn.textContent.replace(/^"|"$/g, '');
+  document.getElementById(fieldId).value = raw;
+}
+
+// ── Dynamic audience system ────────────────────────────────────────────────
+const CARES_OPTIONS = [
+  'Convenience / saving time',
+  'Local / community connection',
+  'Trust and credibility',
+  'Price / value',
+  'Personal service / relationships',
+  'Quality / expertise',
+  'Stability / security',
+  'Health / wellness / prevention',
+  'Speed of decision / local access',
+  'Local ownership / independence',
+];
+
+function audCardHtml(n) {
+  const label = n === 1 ? 'Primary Audience' : n === 2 ? 'Secondary Audience' : 'Audience ' + n;
+  const removeBtn = n > 1 ? `<button type="button" onclick="removeAudience(${n})" style="margin-left:auto;background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:12px;font-weight:700;padding:0">✕ Remove</button>` : '';
+  const caresCheckboxes = CARES_OPTIONS.map(opt =>
+    `<label class="cb-item"><input type="checkbox" value="${opt}" onchange="syncCb(this)"><span>${opt}</span></label>`
+  ).join('');
+  return `<div class="aud-card" id="aud-card-${n}" data-aud="${n}">
+    <div class="aud-title" style="display:flex;align-items:center">${label}${removeBtn}</div>
+    <div class="fg"><label class="lbl">Audience name / label</label>
+      <span class="hint">A descriptive name — think of the person, not the segment. If you're unsure, describe them in the "who are they" field and the output will suggest one.</span>
+      <input id="a${n}name" class="inp" placeholder="e.g., Wellness-Focused Adults, First-Time Homebuyers, Merger-Affected Banking Customers"></div>
+    <div class="fg"><label class="lbl">Who are they and what moment are they in?</label>
+      <span class="hint">Their situation and mindset right now — not demographics. What triggered their need? Where are they in the decision?</span>
+      <textarea id="a${n}who" class="ta" placeholder="e.g., Adults in Ringgold who want convenient healthcare close to home — tired of driving 30 minutes for routine visits or waiting weeks for an appointment."></textarea></div>
+    <div class="fg" id="a${n}cares-wrap"><label class="lbl">What do they care about most? <span style="font-weight:400;color:var(--gray-400)">(check all that apply)</span></label>
+      <div class="cb-grid">${caresCheckboxes}</div>
+      <div style="margin-top:8px"><input id="a${n}custom" class="inp" placeholder="Anything specific not listed above…"></div>
+    </div>
+  </div>`;
+}
+
+function addAudience() {
+  audCount++;
+  const list = document.getElementById('audienceList');
+  const wrapper = document.createElement('div');
+  wrapper.id = 'aud-wrap-' + audCount;
+  wrapper.innerHTML = audCardHtml(audCount);
+  list.appendChild(wrapper);
+}
+
+function removeAudience(n) {
+  const el = document.getElementById('aud-wrap-' + n);
+  if (el) el.remove();
+}
+
+// Init first audience on load
+document.addEventListener('DOMContentLoaded', () => { addAudience(); });
+
+// ── Budget type ────────────────────────────────────────────────────────────
+function setBudgetType(t) {
+  budType = t;
+  document.getElementById('phased-inputs').style.display = t === 'phased' ? 'block' : 'none';
+  document.getElementById('options-inputs').style.display = t === 'options' ? 'block' : 'none';
+  document.getElementById('single-inputs').style.display = t === 'single' ? 'block' : 'none';
+}
+
+function syncApproach() {
+  const a = document.getElementById('approach').value;
+  if (a === 'phased' && budType !== 'phased') setBudgetType('phased');
+}
+
+// ── Collect data ───────────────────────────────────────────────────────────
+function v(id) { return (document.getElementById(id) || {}).value || ''; }
+
+function checkedVals(container) {
+  return Array.from(container.querySelectorAll('input[type=checkbox]:checked')).map(i => i.value);
+}
+
+function selectedChannels() {
+  const vals = Array.from(document.querySelectorAll('.ch-card.sel-item input')).map(i => i.value);
+  const custom = v('chCustom').trim();
+  if (custom) vals.push(custom);
+  return vals;
+}
+
+function selectedAddOns() {
+  const p4 = document.getElementById('p4');
+  // get the add-on checkboxes — they're in cb-grid after the channel grid
+  const addOnSection = p4.querySelectorAll('.fg:nth-of-type(2) input[type=checkbox]:checked');
+  return Array.from(addOnSection).map(i => i.value);
+}
+
+function collect() {
+  const p1 = document.getElementById('p1');
+  const p2 = document.getElementById('p2');
+  const p5 = document.getElementById('p5');
+
+  const phases = [];
+  document.querySelectorAll('.ph-ch').forEach((el, i) => {
+    const buArr = document.querySelectorAll('.ph-bu');
+    if (el.value || buArr[i]?.value)
+      phases.push({ ch: el.value, bu: buArr[i]?.value || '' });
+  });
+
+  const opts = [];
+  document.querySelectorAll('.op-ch').forEach((el, i) => {
+    const buArr = document.querySelectorAll('.op-bu');
+    if (el.value || buArr[i]?.value)
+      opts.push({ ch: el.value, bu: buArr[i]?.value || '' });
+  });
+
+  // Collect all dynamic audiences
+  const audiences = [];
+  document.querySelectorAll('#audienceList [data-aud]').forEach(card => {
+    const n = card.dataset.aud;
+    const caresWrap = document.getElementById('a' + n + 'cares-wrap');
+    const cares = caresWrap ? checkedVals(caresWrap) : [];
+    const custom = v('a' + n + 'custom');
+    if (custom) cares.push(custom);
+    audiences.push({
+      name: v('a' + n + 'name'),
+      who: v('a' + n + 'who'),
+      cares,
+    });
+  });
+
+  // Campaign type "Other" text
+  const campTypes = checkedVals(p1);
+  const otherIdx = campTypes.indexOf('Other');
+  if (otherIdx !== -1 && v('campOtherText')) campTypes[otherIdx] = 'Other: ' + v('campOtherText');
+
+  // Market opportunity (new Step 2 fields)
+  const mktGap = v('mktGap');
+  const mktCurrent = v('mktCurrent');
+  const mktWin = v('mktWin');
+  const moment = [mktGap, mktCurrent, mktWin].filter(Boolean).join(' ');
+  const needsResearch = document.getElementById('mktNeedResearch')?.checked || false;
+
+  return {
+    client: v('clientName'), industry: v('industry'), budget: v('budget'),
+    geo: v('geo'), curMedia: v('curMedia'),
+    campaignTypes: campTypes,
+    mktGap, mktCurrent, mktWin,
+    moment, // combined for legacy AI prompt compatibility
+    competitors: v('competitors'),
+    urgency: mktWin, // mktWin serves urgency role
+    timing: checkedVals(p2),
+    needsResearch,
+    audiences,
+    // Legacy compat fields (for AI prompt + old helpers)
+    a1name: audiences[0]?.name || '', a1who: audiences[0]?.who || '',
+    a1cares: audiences[0]?.cares || [],
+    has2: audiences.length > 1,
+    a2name: audiences[1]?.name || '', a2who: audiences[1]?.who || '',
+    a2cares: audiences[1]?.cares || [],
+    channels: selectedChannels(), addOns: selectedAddOns(),
+    approach: v('approach'), keywords: v('keywords'),
+    coreMes: v('coreMes'), diff: v('diff'),
+    tone: checkedVals(p5), creative: v('creative'),
+    budType, phases, opts,
+    sinCh: v('sin-ch'), sinBu: v('sin-bu'),
+    budNotes: v('budNotes'),
+    proposalNotes: v('proposalNotes'),
+    openQuestions: v('openQuestions'),
+  };
+}
+
+// ── API Key & Airia integration ────────────────────────────────────────────
+let airiaApiKey = '';
+const AIRIA_ENDPOINT = 'https://api.airia.ai/v2/PipelineExecution/3d48eec0-1b34-4017-813c-1c888ca1aca9';
+
+function showKeyModal() {
+  document.getElementById('keyModal').style.display = 'flex';
+  if (airiaApiKey) document.getElementById('apiKeyInput').value = airiaApiKey;
+  setTimeout(() => document.getElementById('apiKeyInput').focus(), 50);
+}
+function closeKeyModal() { document.getElementById('keyModal').style.display = 'none'; }
+function saveApiKey() {
+  airiaApiKey = document.getElementById('apiKeyInput').value.trim();
+  closeKeyModal();
+  document.getElementById('keyDot').className = 'key-dot' + (airiaApiKey ? ' on' : '');
+}
+function showLoading() { document.getElementById('loadingOverlay').style.display = 'flex'; }
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+
+function showOutputPanel(d) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('pOut').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById('outSub').textContent =
+    (d.client || 'Your Client') + (d.industry ? ' · ' + d.industry : '') + (d.geo ? ' · ' + d.geo : '');
+}
+
+async function callAiria(userInput) {
+  const res = await fetch(AIRIA_ENDPOINT, {
+    method: 'POST',
+    headers: { 'X-API-KEY': airiaApiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userInput, asyncOutput: false })
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  // Try common response field names
+  return data.output ?? data.result ?? data.response ?? data.content ?? data.text
+    ?? (data.outputs && (data.outputs[0]?.output ?? data.outputs[0]?.text))
+    ?? JSON.stringify(data);
+}
+
+function buildAiriaPrompt(d) {
+  const lines = [
+    'Generate a complete strategic proposal plan based on the following intake data. Apply all rules from your instructions including audience analysis, channel three-stage strategies, product minimums, budget split suggestions, and notes-based feedback.\n',
+    '=== CLIENT & CAMPAIGN BASICS ===',
+    `Client: ${d.client || '[Not provided]'}`,
+    `Industry: ${d.industry || '[Not provided]'}`,
+    `Monthly Budget: ${d.budget || '[Not provided]'}`,
+    `Geography: ${d.geo || '[Not provided]'}`,
+    `Campaign Type: ${d.campaignTypes.join(', ') || '[Not provided]'}`,
+    `Current Media: ${d.curMedia || '[Not provided]'}`,
+    '',
+    '=== MARKET OPPORTUNITY ===',
+    `What\'s happening in their market:\n${d.moment || '[Not provided]'}`,
+    `\nCompetitors:\n${d.competitors || '[Not provided]'}`,
+    `\nTiming factors: ${d.timing.join(', ') || 'None specified'}`,
+    `\nWhat happens if they don\'t advertise now:\n${d.urgency || '[Not provided]'}`,
+    '',
+    '=== TARGET AUDIENCE ===',
+    `Primary Audience Name: ${d.a1name || '[Not provided]'}`,
+    `Who they are: ${d.a1who || '[Not provided]'}`,
+    `What they care about: ${d.a1cares.join(', ') || '[Not provided]'}`,
+  ];
+  if (d.has2) {
+    lines.push('', `Secondary Audience Name: ${d.a2name || '[Not provided]'}`);
+    lines.push(`Who they are: ${d.a2who || '[Not provided]'}`);
+    lines.push(`What they care about: ${d.a2cares.join(', ') || '[Not provided]'}`);
+  }
+  lines.push(
+    '', '=== CHANNELS & STRATEGY ===',
+    `Recommended channels: ${d.channels.join(', ') || '[Not provided]'}`,
+    `Foundation add-ons: ${d.addOns.join(', ') || 'None'}`,
+    `Campaign approach: ${d.approach}`,
+    `Search keywords/intent: ${d.keywords || '[Not provided]'}`,
+    '', '=== MESSAGING DIRECTION ===',
+    `Core reaction: ${d.coreMes || '[Not provided]'}`,
+    `What sets them apart: ${d.diff || '[Not provided]'}`,
+    `Tone: ${d.tone.join(', ') || '[Not provided]'}`,
+    `Creative notes: ${d.creative || 'None'}`,
+    '', '=== INVESTMENT STRUCTURE ===',
+    `Budget structure type: ${d.budType}`,
+  );
+  if (d.budType === 'phased' && d.phases.length) {
+    d.phases.forEach((p, i) => { if (p.ch || p.bu) lines.push(`Phase ${i+1}: ${p.ch} | ${p.bu}/mo`); });
+  } else if (d.budType === 'options' && d.opts.length) {
+    d.opts.forEach((o, i) => { if (o.ch || o.bu) lines.push(`Option ${i+1}: ${o.ch} | ${o.bu}/mo`); });
+  } else if (d.budType === 'single' && (d.sinCh || d.sinBu)) {
+    lines.push(`Recommendation: ${d.sinCh} | ${d.sinBu}/mo`);
+  }
+  lines.push(`Additional budget context: ${d.budNotes || 'None'}`);
+  if (d.proposalNotes || d.openQuestions) {
+    lines.push('', '=== NOTES & ADDITIONAL CONTEXT ===');
+    if (d.proposalNotes) lines.push(`Open notes:\n${d.proposalNotes}`);
+    if (d.openQuestions) lines.push(`\nOpen questions:\n${d.openQuestions}`);
+  }
+  return lines.join('\n');
+}
+
+function renderAIOutput(text) {
+  // Parse Claude's response into styled slide cards
+  // Split on slide headers — Claude should use "## SLIDE N:" or "## Slide N:"
+  const slidePattern = /^#{1,2}\s*(SLIDE\s*\d*:?\s*)?(.+)$/gim;
+  let html = '';
+  let slideNum = 0;
+
+  // First, clean up the raw text
+  const sections = text.split(/\n(?=#{1,2}\s)/);
+
+  sections.forEach(section => {
+    const firstLine = section.split('\n')[0];
+    const isSlide = /^#{1,2}\s/.test(firstLine);
+    const title = firstLine.replace(/^#{1,2}\s*(SLIDE\s*\d+:?\s*)?/i, '').trim();
+    const body = section.split('\n').slice(1).join('\n').trim();
+
+    if (!title && !body) return;
+
+    if (isSlide && title) {
+      slideNum++;
+      html += `<div class="ai-slide">
+        <div class="sc-hdr">
+          <div class="sc-num">${slideNum}</div>
+          <div class="sc-info"><div class="sc-name">${escHtml(title)}</div></div>
+        </div>
+        <div class="ai-slide-body">${markdownToHtml(body)}</div>
+      </div>`;
+    } else {
+      html += `<div style="margin-bottom:12px">${markdownToHtml(section)}</div>`;
+    }
+  });
+
+  return '<div class="ai-output">' + (html || markdownToHtml(text)) + '</div>';
+}
+
+function markdownToHtml(text) {
+  if (!text) return '';
+  let html = escHtml(text);
+  // Headers (within slide body)
+  html = html.replace(/^### (.+)$/gm, '<div class="cb2-lbl" style="margin-top:14px">$1</div>');
+  html = html.replace(/^#### (.+)$/gm, '<div style="font-size:11px;font-weight:700;color:var(--gray-600);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.5px">$1</div>');
+  // Bold + italic
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Build notes
+  html = html.replace(/^(?:&gt; |Build [Nn]ote: )(.+)$/gm, '<div class="ai-build-note"><strong>Build note:</strong> $1</div>');
+  // Horizontal rules
+  html = html.replace(/^---$/gm, '<hr>');
+  // Bullet lists
+  html = html.replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>');
+  html = html.replace(/(<li>[\s\S]*?<\/li>)/g, m => '<ul>' + m + '</ul>');
+  // Clean up duplicate ul wraps
+  html = html.replace(/<\/ul>\s*<ul>/g, '');
+  // Paragraphs
+  html = html.split('\n\n').map(block => {
+    block = block.trim();
+    if (!block) return '';
+    if (/^</.test(block)) return block;
+    return '<p>' + block.replace(/\n/g, '<br>') + '</p>';
+  }).join('\n');
+  return html;
+}
+
+function escHtml(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Generate ───────────────────────────────────────────────────────────────
+async function generate() {
+  [1,2,3,4,5,6,7].forEach(markDone);
+  const d = collect();
+
+  if (airiaApiKey) {
+    showLoading();
+    try {
+      const response = await callAiria(buildAiriaPrompt(d));
+      hideLoading();
+      showOutputPanel(d);
+      document.getElementById('slideList').innerHTML = renderAIOutput(response);
+    } catch (err) {
+      hideLoading();
+      if (confirm('Could not reach the Airia API (' + err.message + ').\n\nFall back to local generation?')) {
+        generateLocal(d);
+      }
+    }
+    return;
+  }
+
+  generateLocal(d);
+}
+
+function generateLocal(d) {
+  showOutputPanel(d);
+  let n = 1, html = '';
+  const nfb = getNotesFeedback(d);
+
+  // Cover
+  html += sc(n++, 'Cover Slide', 'Sets the tone before the client sees anything else', `
+    ${row2('Client Name', esc(d.client || '[Client Name]'))}
+    ${row2('Suggested Subtitle', draft(subtitle(d)))}
+    ${note('The subtitle hints at the strategic angle — not just "Digital Marketing Strategy." If the approach has a name, use it here.')}
+  `);
+
+  // Problem / Opportunity
+  const researchWarning = d.needsResearch
+    ? `<div class="warn-note"><strong>⚠ Research flagged:</strong> You marked this market as still needing research. Fill in the gaps before presenting — generic market context will undermine trust in the room.</div>`
+    : '';
+  html += sc(n++, 'The Problem / Opportunity', 'Shows you understand their market — earns trust before you recommend anything', `
+    ${row2('Suggested Headline', draft(oppHeadline(d)))}
+    ${d.mktGap ? row2('The Gap', esc(d.mktGap)) : ''}
+    ${d.mktCurrent ? row2('What Customers Do Instead', esc(d.mktCurrent)) : ''}
+    ${d.mktWin ? row2('Why This Moment Matters', esc(d.mktWin)) : ''}
+    ${rowList('Supporting Points', oppBullets(d))}
+    ${researchWarning}
+    ${note('Every point must be specific to this client\'s market. If it could appear in a proposal for a different client in the same industry, cut it and go deeper.')}
+  `);
+
+  // Campaign Scope
+  html += sc(n++, 'Campaign Scope', "Bird's-eye view of the full strategy in one slide", `
+    <table class="scope-tbl">
+      <tr><td class="sk">Campaign Objective</td><td class="sv">${esc(objective(d))}</td></tr>
+      <tr><td class="sk">Who We're Reaching</td><td class="sv">${esc(whoReaching(d))}</td></tr>
+      <tr><td class="sk">How We Show Up</td><td class="sv">${esc(d.channels.join(' · ') || '[Channels TBD]')}</td></tr>
+      <tr><td class="sk">Measuring Success</td><td class="sv">${esc(successMetrics(d))}</td></tr>
+    </table>
+    ${note("If you can't write the Campaign Objective in one clear sentence, the strategy isn't ready. Come back after the channel slides are built.")}
+    ${notesFbHtml(nfb.scope)}
+  `);
+
+  // Framing slide (optional)
+  const fl = framingLine(d);
+  if (fl) {
+    html += sc(n++, 'Strategic Framing (optional transition slide)', 'Names the campaign concept — gives the deck narrative flow', `
+      ${row2('Suggested Line', draft(fl))}
+      ${note('Only include this if the line is genuinely strong. A weak transition slide hurts more than no slide at all.')}
+    `);
+  }
+
+  // Audiences — enhanced
+  html += sc(n++, 'Target Audiences', 'Defines who the campaign speaks to — specific enough to write an ad for each group',
+    audSlideContent(d)
+  );
+
+  // Channel overview
+  if (d.channels.length) {
+    html += sc(n++, 'How We Reach Them (Channel Overview)', 'Shows channels were chosen deliberately — each has a defined role', `
+      ${rowList('Channel Roles', d.channels.map(ch => `<strong>${esc(ch)}</strong> — ${esc(chRole(ch))} <span style="color:var(--green);font-size:11px">${chMin(ch)}</span>`))}
+      ${d.addOns.length ? `<div class="cb2" style="margin-top:12px"><div class="cb2-lbl">Foundation Add-ons</div><ul class="cb2-list">${d.addOns.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+      ${note("Don't explain what each channel is — explain what it does for this campaign. One sentence per channel.")}`
+    );
+  }
+
+  // Individual channel slides
+  d.channels.forEach(ch => {
+    const stages = chStages(ch, d);
+    html += sc(n++, ch, chRole(ch) + (chMin(ch) ? ' · ' + chMin(ch) : '') + (d.geo ? ' · ' + d.geo : ''), `
+      <div class="cb2"><div class="cb2-lbl">Three-Stage Strategy</div>
+      <div class="stages">
+        ${stages.map(s => `<div class="stg"><div class="stg-lbl">${s.stage}</div><div class="stg-hl">"${s.hl}"</div><div class="stg-det">${s.det}</div></div>`).join('')}
+      </div></div>
+      ${note("Each stage should have a distinct message and targeting approach. The campaign deepens as the customer moves through the funnel — don't use the same audience or copy across all three.")}
+    ${notesFbHtml(nfb['channel:' + ch])}
+    `);
+  });
+
+  // Messaging
+  html += sc(n++, 'Strategic Messaging', 'Explains the creative rationale — why the campaign communicates the way it will', `
+    ${row2('What We Want Them to Feel', esc(d.coreMes || '[Not specified — fill in Step 5]'))}
+    ${row2('Messaging Rationale', draft(mesRationale(d)))}
+    ${d.tone.length ? row2('Tone', esc(d.tone.join(' · '))) : ''}
+    ${d.creative ? row2('Creative Notes', esc(d.creative)) : ''}
+    ${mesSlideExtras(d)}
+    ${note("Use the suggested headline and CTA as a starting point — refine them to match the client's voice. An ad mockup (even rough) will make this slide land in the room.")}
+    ${notesFbHtml(nfb.messaging)}
+  `);
+
+  // Investment
+  html += sc(n++, 'Investment', invType(d), invContent(d) + notesFbHtml(nfb.investment));
+
+  document.getElementById('slideList').innerHTML = html;
+}
+
+// ── Slide card HTML ────────────────────────────────────────────────────────
+function sc(num, name, purpose, body) {
+  return `<div class="sc">
+    <div class="sc-hdr">
+      <div class="sc-num">${num}</div>
+      <div class="sc-info"><div class="sc-name">${name}</div><div class="sc-purpose">${purpose}</div></div>
+    </div>
+    <div class="sc-body">${body}</div>
+  </div>`;
+}
+
+// ── Notes feedback helper ──────────────────────────────────────────────────
+function notesFbHtml(arr) {
+  if (!arr || !arr.length) return '';
+  return arr.map(text =>
+    `<div class="fb-notes"><strong>From your notes →</strong>${esc(text)}</div>`
+  ).join('');
+}
+
+// ── Parse free-write notes into slide-targeted feedback ────────────────────
+function getNotesFeedback(d) {
+  const notes = (d.proposalNotes || '') + '\n' + (d.openQuestions || '');
+  if (!notes.trim()) return {};
+  const t = notes.toLowerCase();
+  const fb = {};
+  const push = (key, text) => { fb[key] = fb[key] || []; fb[key].push(text); };
+
+  // Second location / expansion
+  if (/second location|new location|second store|expansion|additional location|opening.*location|location.*opening/.test(t)) {
+    push('scope', 'Your notes reference a second location or expansion. If that\'s within the campaign window, the objective and geo targeting need to account for it — or the proposal should explicitly note that Phase 3 (or a budget escalation) will align with the new location launch date. Don\'t leave that hanging.');
+    push('investment', 'With a second location on the horizon, the investment structure should build toward that moment. If you\'re using a phased approach, consider making the new location launch the trigger for the next phase — it gives the client a reason to stay invested and a clear milestone to point to.');
+  }
+
+  // Existing social presence / following
+  if (/facebook page|instagram page|social page|following|social following|existing (social|page)|organic (social|post|content)/.test(t)) {
+    push('channel:Paid Social — Meta', 'Your notes flag an existing social following. That\'s a warm audience — don\'t treat Meta as cold-acquisition only. Page followers, past video viewers, and website visitors should be the priority retargeting pool before you scale to new audiences. Organic and paid should be coordinated so the brand voice is consistent across both. If the organic presence is strong, the paid strategy can amplify content that\'s already working rather than starting from scratch.');
+  }
+
+  // Reporting / previous agency issues
+  if (/report|previous agency|last agency|bad experience|transparency|dashboard|wasn.t getting|not getting results|didn.t know/.test(t)) {
+    push('messaging', 'Your notes flag a reporting concern or a bad past agency experience. Address this proactively in the proposal — a brief mention of how you report, how often, and what the client will see on a regular basis builds more trust in the room than any channel recommendation. If the client didn\'t feel informed by their last partner, making that visible is a differentiator.');
+  }
+
+  // Creative assets
+  if (/creative asset|no asset|need asset|need creative|don.t have creative|build creative|need design|no video|no photography/.test(t)) {
+    push('messaging', 'Your notes indicate creative assets may need to be built. Clarify this explicitly in the proposal — is creative included or billed separately? If it\'s separate, provide a rough scope so the client isn\'t surprised after signing. Ambiguity around creative is one of the most common sources of early-campaign friction and eroded trust.');
+  }
+
+  // Seasonal / timing angle
+  if (/seasonal|back.to.school|holiday|summer|spring|fall|winter|time.sensitive|timing|flight date|end date|start date/.test(t)) {
+    push('scope', 'Your notes reference a seasonal or timing angle. Make sure the campaign scope slide reflects the actual flight dates explicitly — and that the budget structure accounts for heavier weight during the peak window. If the timing is fixed, that should drive channel selection, not the other way around.');
+  }
+
+  // LSA eligibility question
+  if (/lsa|local service ad|eligib/.test(t)) {
+    push('channel:Local Service Ads', 'Your notes flag an LSA eligibility question. Confirm the category qualifies before this appears in the final proposal — not all service categories are eligible for Google\'s LSA program. Including a product you can\'t deliver creates a credibility problem that\'s hard to walk back in the meeting.');
+  }
+
+  // Budget flexibility / scaling
+  if (/scale|ramp|flexible|increase budget|grow budget|month 3|month three|adjust spend|build up/.test(t)) {
+    push('investment', 'Your notes mention budget flexibility or the potential to scale. If the client is open to ramping, structure the investment to make that path easy and obvious — include a note in the budget section that outlines what adding the next channel or phase would look like. Frame it as a logical next step, not an upsell.');
+  }
+
+  // Geo / targeting uncertainty
+  if (/geo|county|counties|zip code|radius|boundary|boundaries|how far|coverage area/.test(t)) {
+    push('scope', 'Your notes flag an open geography question. Don\'t finalize the proposal until the geo is locked — budget efficiency changes meaningfully between a single-county and multi-county target area, and the channel mix may shift depending on density and drive patterns. Confirm boundaries before pricing.');
+  }
+
+  // Presentation date / timeline
+  if (/present|presentation date|meeting date|due|deadline|when is|when are we/.test(t)) {
+    push('scope', 'Your notes reference a presentation date or deadline. Make sure the proposal is built for that context — if it\'s a formal pitch, the framing and narrative flow matter as much as the data. If it\'s being emailed without a live walkthrough, every slide needs to stand on its own without verbal explanation.');
+  }
+
+  // Rep verbal context / things said on the call
+  if (/rep said|mentioned|verbally|on the call|they said|client said|told us/.test(t)) {
+    push('scope', 'Your notes include things said verbally that aren\'t in the RFP. That context is gold — it often contains the real reason for the campaign, the internal pressure the client is under, or the concern the decision-maker hasn\'t written down. Make sure at least one slide reflects that subtext, even if it\'s just the framing of the problem/opportunity slide.');
+  }
+
+  return fb;
+}
+
+function row2(lbl, val) {
+  return `<div class="cb2"><div class="cb2-lbl">${lbl}</div><div class="cb2-val">${val}</div></div>`;
+}
+
+function rowList(lbl, items) {
+  if (!items.length) return '';
+  return `<div class="cb2"><div class="cb2-lbl">${lbl}</div><ul class="cb2-list">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+}
+
+function draft(text) {
+  return `<div class="cb2-val draft">${esc(text)}</div>`;
+}
+
+function note(text) {
+  return `<div class="warn-note"><strong>Build note:</strong> ${text}</div>`;
+}
+
+function esc(s) {
+  return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ════════════════════════════════════════════════════
+// AUDIENCE SLIDE — enhanced output
+// ════════════════════════════════════════════════════
+function audSlideContent(d) {
+  let html = '';
+  const auds = d.audiences && d.audiences.length ? d.audiences : [
+    { name: d.a1name, who: d.a1who, cares: d.a1cares },
+  ];
+  if (d.has2 && !d.audiences) auds.push({ name: d.a2name, who: d.a2who, cares: d.a2cares });
+
+  const validAuds = auds.filter(a => a.name || a.who);
+
+  if (!validAuds.length) {
+    return row2('Note', 'Go back to Step 3 and fill in your audience details — this is the slide your channel strategy depends on.')
+      + note("Remove the client name from this slide and read it aloud. If it still sounds specific to this exact campaign — you've got it right. If it sounds like it could be anyone — go deeper.");
+  }
+
+  validAuds.forEach((aud, idx) => {
+    if (idx > 0) html += `<hr style="border:none;border-top:1px solid var(--gray-200);margin:22px 0">`;
+    html += audBlock(aud.name, aud.who, aud.cares, d.industry, idx === 0 ? 'primary' : 'secondary');
+  });
+
+  html += note("Remove the client name from this slide and read it aloud. If it still sounds specific to this exact campaign — you've got it right. If it sounds like it could be anyone — go deeper.");
+  return html;
+}
+
+// Generate a stronger persona name if the given one is weak/generic
+function sharpPersonaName(name, who, cares) {
+  const weak = !name || /^(primary|secondary|audience|segment|person|group|\d)/i.test(name.trim()) || name.trim().length < 4;
+  if (!weak) return name;
+
+  // Try to derive from the "who" description
+  if (who) {
+    const triggers = [
+      [/first.time homebuyer|buying.*first home|new home/i, 'First-Time Homebuyers'],
+      [/small business|business owner|entrepreneur/i, 'Local Business Owners'],
+      [/health|wellness|clinic|care|medical|doctor|nurse/i, 'Health-Conscious Locals'],
+      [/bank|loan|mortgage|credit|financial|savings/i, 'Community Banking Customers'],
+      [/mov(ing|ed)|new to the area|reloc/i, 'Newcomers to the Area'],
+      [/senior|retire|older adult|55\+|65\+/i, 'Established Local Residents'],
+      [/parent|family|kids|children|school/i, 'Local Families'],
+      [/student|college|university|graduate/i, 'Students & Young Adults'],
+      [/home service|repair|contractor|plumb|HVAC|roof|remodel/i, 'Homeowners Needing Services'],
+      [/car|auto|vehicle|truck|dealership/i, 'In-Market Auto Shoppers'],
+    ];
+    for (const [pattern, label] of triggers) {
+      if (pattern.test(who)) return label;
+    }
+    // Derive from the first phrase before a dash or comma
+    const first = who.split(/[–—,]/)[0].trim().replace(/^(Adults?|People|Consumers?|Customers?|Residents?|Users?)\s+(in|who|that)\s+/i, '').substring(0, 40);
+    if (first.length > 8) return first;
+  }
+
+  if (cares && cares.length) {
+    if (cares.includes('Health / wellness / prevention')) return 'Wellness-Focused Residents';
+    if (cares.includes('Convenience / saving time')) return 'Time-Conscious Locals';
+    if (cares.includes('Local / community connection')) return 'Community-Connected Residents';
+    if (cares.includes('Trust and credibility')) return 'Trust-First Decision Makers';
+  }
+
+  return 'Your Target Audience';
+}
+
+// Build a persona narrative from who + cares
+function personaNarrative(who, cares) {
+  if (!who) return null;
+  // Try to reframe as a third-person story rather than a segment description
+  let narrative = who.trim();
+  // Remove generic openers and reframe
+  narrative = narrative.replace(/^Adults? (in|who|that) /i, 'Someone in ');
+  narrative = narrative.replace(/^People (in|who|that) /i, 'Someone ');
+  narrative = narrative.replace(/^Consumers? (in|who|that) /i, 'Someone ');
+  narrative = narrative.replace(/^Residents? (in|who|that) /i, 'A local resident ');
+  narrative = narrative.replace(/^Customers? (in|who|that) /i, 'A customer ');
+  return narrative;
+}
+
+// Build "How We Reach Them" section from care + channel fit
+function howWeReachThem(cares, industry) {
+  const careChannelMap = {
+    'Convenience / saving time': { channel: 'SEM / Google Search + Local Service Ads', why: 'They\'re searching right now and need an immediate answer — be at the top when they look.' },
+    'Trust and credibility': { channel: 'Local Display + Paid Social — Meta + Native Advertising', why: 'Trust is built before the first visit. Local context and real people in ads do more than brand claims.' },
+    'Local / community connection': { channel: 'Local Display + Paid Social — Meta + Audio', why: 'They respond to local voices, local names, and local context. Generic national-style ads will miss them.' },
+    'Health / wellness / prevention': { channel: 'Native Advertising + YouTube + Paid Social — Meta', why: 'They\'re self-educating before they commit. Educational content builds trust before the ask.' },
+    'Price / value': { channel: 'SEM / Google Search + Programmatic Display', why: 'Lead with the value proposition up front — they\'re comparing options and need a clear reason to switch.' },
+    'Personal service / relationships': { channel: 'Paid Social — Meta + YouTube + Local Display', why: 'They need to see real people before they\'ll reach out. Staff stories and owner voice outperform brand-only creative.' },
+    'Quality / expertise': { channel: 'Native Advertising + YouTube + Programmatic Display', why: 'Credentials, outcomes, and proof over adjectives. Long-form formats give you room to build that case.' },
+    'Stability / security': { channel: 'Paid Social — Meta + Local Display + Targeted Email', why: 'Frame around what they\'re protecting, not what they\'re gaining. Loss-aversion messaging lands harder here.' },
+    'Speed of decision / local access': { channel: 'SEM / Google Search + Local Service Ads', why: 'They want proximity and speed. Highlight how close you are and how fast they can connect.' },
+    'Local ownership / independence': { channel: 'Local Display + Paid Social — Meta + Audio', why: 'They\'re actively choosing not to go with the chain. Make local ownership the lead message.' },
+  };
+
+  const seen = new Set();
+  const recs = [];
+  (cares || []).forEach(care => {
+    const rec = careChannelMap[care];
+    if (rec && !seen.has(rec.channel)) {
+      seen.add(rec.channel);
+      recs.push(rec);
+    }
+  });
+
+  if (!recs.length) return null;
+
+  const topRecs = recs.slice(0, 3);
+  return topRecs.map(r =>
+    `<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--navy)">${esc(r.channel)}</div><div style="font-size:12px;color:var(--gray-600);line-height:1.5;margin-top:2px">${esc(r.why)}</div></div>`
+  ).join('');
+}
+
+function audBlock(name, who, cares, industry, type) {
+  const feedback = audStrategicFeedback(name, who, cares, industry);
+  const sharpName = sharpPersonaName(name, who, cares);
+  const narrative = personaNarrative(who, cares);
+  const reachHtml = howWeReachThem(cares, industry);
+
+  let html = '';
+
+  // Persona header
+  html += `<div style="background:var(--light);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px">`;
+  html += `<div class="cb2-lbl" style="margin-bottom:4px">${esc(type === 'primary' ? 'Primary Persona' : 'Secondary Persona')}</div>`;
+  html += `<div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px">${esc(sharpName)}</div>`;
+  if (narrative) {
+    html += `<div style="font-size:13px;color:var(--gray-600);line-height:1.6;font-style:italic">"${esc(narrative)}"</div>`;
+  }
+  if (name && name !== sharpName && name.trim().length > 3) {
+    html += `<div style="font-size:11px;color:var(--gray-400);margin-top:4px">Label as entered: ${esc(name)}</div>`;
+  }
+  html += `</div>`;
+
+  // What they care about — as strategic insight, not a bullet echo
+  if (cares && cares.length) {
+    const careInsightList = cares.slice(0, 3).map(c => `<li>${esc(c)}</li>`).join('');
+    html += `<div class="cb2" style="margin-bottom:12px"><div class="cb2-lbl">What Drives Them</div><ul class="cb2-list">${careInsightList}</ul></div>`;
+  }
+
+  // How we reach them
+  if (reachHtml) {
+    html += `<div class="cb2"><div class="cb2-lbl" style="margin-bottom:10px">How We Reach Them</div>${reachHtml}</div>`;
+  }
+
+  // Strategic feedback
+  if (feedback.length) {
+    html += `<div style="margin-top:4px">`;
+    feedback.forEach(fb => {
+      if (fb.type === 'warn') {
+        html += `<div class="fb-warn"><strong>⚠ Specificity check</strong>${esc(fb.text)}</div>`;
+      } else if (fb.type === 'insight') {
+        html += `<div class="fb-insight"><strong>Strategic insight</strong>${esc(fb.text)}</div>`;
+      } else if (fb.type === 'channel') {
+        // suppress old channel fit — already shown above
+      } else if (fb.type === 'industry') {
+        html += `<div class="fb-insight"><strong>${esc(industry)} — audience note</strong>${esc(fb.text)}</div>`;
+      }
+    });
+    html += `</div>`;
+  }
+
+  return html;
+}
+
+function audStrategicFeedback(name, who, cares, industry) {
+  const lines = [];
+
+  // 1. Specificity checks
+  if (!who || who.trim().length < 45) {
+    lines.push({ type: 'warn', text: 'This description is too brief to guide creative or targeting. Add: what situation are they in right now? What triggered their need? Where are they in the decision process?' });
+  } else {
+    const genericOpeners = [/^adults who/i, /^people who/i, /^customers who/i, /^consumers who/i, /^individuals who/i, /^residents who/i, /^users who/i, /^men and women/i, /^anyone who/i];
+    if (genericOpeners.some(p => p.test(who.trim()))) {
+      lines.push({ type: 'warn', text: 'Opens with a demographic category rather than a moment or mindset. Instead of "Adults who want better healthcare," try: "Someone who just moved to the area and doesn\'t have a local doctor yet — or who\'s tired of waiting two weeks for an appointment." Start with the situation, not the label.' });
+    }
+  }
+
+  if (!cares || cares.length === 0) {
+    lines.push({ type: 'warn', text: 'No cares selected. The messaging strategy depends on knowing what this audience values — go back to Step 3 and check what drives them.' });
+  }
+
+  // 2. Care-based strategic insights
+  const careInsights = {
+    'Convenience / saving time': {
+      insight: 'Convenience-driven audiences are often in a decision window right now — they\'re not researching for months, they need an answer today. Search and Location-based Display are critical: make sure you\'re capturing that moment. The ad should remove friction, not add steps.',
+      channels: ['SEM / Google Search', 'Local Service Ads', 'Programmatic Display'],
+    },
+    'Trust and credibility': {
+      insight: 'Trust is built before the visit, not at the point of sale. This audience is reading reviews, checking credentials, and looking for social proof before they ever reach out. Review Management and content that shows real people (staff, providers, owners) will outperform brand claims every time.',
+      channels: ['Paid Social — Meta', 'O&O / Local News', 'Native Advertising'],
+    },
+    'Local / community connection': {
+      insight: 'Local-identity audiences are skeptical of anything that feels like a chain or a national campaign. Named neighborhoods, real local photography, and references to shared community touchpoints outperform polished brand advertising. Consider leaning into O&O placement for contextual credibility.',
+      channels: ['O&O / Local News', 'Paid Social — Meta', 'Audio'],
+    },
+    'Health / wellness / prevention': {
+      insight: 'Wellness-oriented audiences are self-educating before they commit. They respond to content that teaches rather than sells. Native advertising and YouTube\'s longer format give you room to build trust through education — banner ads alone won\'t move this audience.',
+      channels: ['Native Advertising', 'YouTube', 'Paid Social — Meta'],
+    },
+    'Price / value': {
+      insight: 'Value-conscious audiences are likely comparing options. The messaging needs a clear reason-to-switch, not just category awareness. Lead with the offer or competitive advantage up front — don\'t bury the value prop at the end of the ad.',
+      channels: ['SEM / Google Search', 'Programmatic Display', 'Targeted Email'],
+    },
+    'Personal service / relationships': {
+      insight: 'Relationship-first buyers need to see faces and names before they\'ll reach out. Stock photography and brand-first creative underperform with this group. Social content featuring real staff, the owner\'s voice, or customer stories will build the trust this audience needs before converting.',
+      channels: ['Paid Social — Meta', 'YouTube', 'O&O / Local News'],
+    },
+    'Quality / expertise': {
+      insight: 'Quality-seekers respond to credentials, outcomes, and specifics — not adjectives like "best" or "top-rated." Show the proof: years of experience, named expertise, specific results. Native and long-form video give you room to build that case.',
+      channels: ['Native Advertising', 'YouTube', 'Programmatic Display'],
+    },
+    'Stability / security': {
+      insight: 'Security-seeking audiences are loss-averse — they\'re protecting something they already value. Frame the campaign around what they\'re keeping safe, not what they\'re gaining. This is especially true in Banking and Financial categories where switching feels risky.',
+      channels: ['Paid Social — Meta', 'O&O / Local News', 'Targeted Email'],
+    },
+    'Speed of decision / local access': {
+      insight: 'This audience needs fast answers and local access points. Highlight proximity, responsiveness, and ease of contact in every ad. Search + Local Service Ads are the highest-priority channels for this motivation.',
+      channels: ['SEM / Google Search', 'Local Service Ads'],
+    },
+    'Stability / security': {
+      insight: 'Stability-first audiences are protecting something they already value. Frame the campaign around what they\'re safeguarding — their financial future, their family\'s health, their business. Loss-aversion messaging outperforms gain-framing with this audience.',
+      channels: ['Paid Social — Meta', 'O&O / Local News', 'Targeted Email'],
+    },
+    'Local ownership / independence': {
+      insight: 'This audience is actively choosing not to go with the chain or the national brand. Make that choice explicit and easy. Messaging should position local ownership as a genuine differentiator, not just a nice detail.',
+      channels: ['O&O / Local News', 'Paid Social — Meta', 'Audio'],
+    },
+  };
+
+  const channelFitSet = new Set();
+  (cares || []).forEach(care => {
+    if (careInsights[care]) {
+      lines.push({ type: 'insight', text: careInsights[care].insight });
+      careInsights[care].channels.forEach(c => channelFitSet.add(c));
+    }
+  });
+
+  // 3. Channel fit recommendation
+  if (channelFitSet.size > 0) {
+    const fits = [...channelFitSet].slice(0, 4);
+    lines.push({ type: 'channel', text: `Best channel fit for this audience based on what they care about: ${fits.join(', ')}` });
+  }
+
+  // 4. Industry-specific note
+  const industryNotes = {
+    'Healthcare': 'Healthcare audiences are often searching at the moment of need — don\'t assume they\'ll seek you out later. Build urgency and proximity into every touchpoint. Also: HIPAA considerations mean be careful with retargeting pixel strategy and any health-condition targeting.',
+    'Financial Services / Banking': 'Banking audiences are trust-first, not product-first. They\'re not choosing a checking account — they\'re choosing a relationship. Messaging should lead with the person or the team, not the rate.',
+    'Real Estate / Mortgage': 'Real estate consideration cycles are long — weeks to months. Retargeting is critical. Don\'t expect a single campaign flight to close a lead; build in nurture touchpoints for the audience that almost converted.',
+    'Legal Services': 'Legal audiences are often in a high-stress or urgent moment. Clarity and credibility outperform clever creative here. Lead with what you can do for them, fast. Avoid legalese in ad copy.',
+    'Restaurant / Food & Beverage': 'Restaurant audiences are local and impulsive. Proximity, hours, and appetite-appeal visuals drive decisions. O&O, social, and geofenced placements perform well. Don\'t over-invest in retargeting for a category with short decision cycles.',
+    'Automotive': 'Automotive audiences research extensively before contacting a dealer. YouTube walkthroughs, SEM, and strong retargeting are non-negotiable. Expect long consideration windows and plan creative for multiple touchpoints.',
+    'Retail': 'Retail audiences are often comparison-shopping. The offer needs to be visible and the CTA immediate. Proximity and price-value messaging move this category. Consider DOOH for drive-time reach.',
+    'Home Services': 'Home services audiences search when they have a problem — not before. SEM + Local Service Ads are priority. Seasonal timing spikes matter: align campaign weight to peak demand windows.',
+    'Nonprofit': 'Nonprofit audiences are motivated by values alignment, not product features. Lead with mission and community impact. Storytelling-first creative (video, native) will outperform display-only approaches.',
+  };
+
+  if (industryNotes[industry]) {
+    lines.push({ type: 'industry', text: industryNotes[industry] });
+  }
+
+  return lines;
+}
+
+// ════════════════════════════════════════════════════
+// PRODUCT CATALOG
+// ════════════════════════════════════════════════════
+const PRODUCT_MINS = {
+  'programmatic display': 799, 'display': 799,
+  'programmatic video': 799, 'video': 799,
+  'native advertising': 1000, 'native': 1000,
+  'connected tv': 1500, 'ctv': 1500, 'streaming tv': 1500,
+  'youtube': 999,
+  'paid social — meta': 799, 'meta': 799, 'facebook': 799, 'paid social': 799,
+  'paid social — reddit': 1500, 'reddit': 1500, 'reddit ads': 1500,
+  'sem / google search': 799, 'sem': 799, 'google search': 799, 'search': 799,
+  'local service ads': 500, 'lsa': 500,
+  'audio': 1300, 'streaming audio': 1300, 'audio / streaming radio': 1300,
+  'digital ooh': 1000, 'digital out of home': 1000, 'dooh': 1000,
+  'targeted email': 1500, 'email': 1500, 'email marketing': 1500,
+  'local display': 0, 'o&o / local news': 0, 'o&o': 0, 'local news': 0, 'own and operated': 0,
+  'branded content package': 0, 'branded content': 0,
+  'online presence': 649,
+  'review management': 199,
+  'lead page': 200,
+  'print / replica': 0, 'print': 0,
+};
+
+function getProductMin(channelText) {
+  const key = (channelText || '').toLowerCase().trim();
+  for (const [k, v] of Object.entries(PRODUCT_MINS)) {
+    if (key.includes(k)) return v;
+  }
+  return null;
+}
+
+// Parse channel text and return array of {name, min}
+function parseChannelSplits(channelText) {
+  if (!channelText) return [];
+  const parts = channelText.split(/[+,&\/\n]+/).map(s => s.trim()).filter(Boolean);
+  const results = [];
+  parts.forEach(part => {
+    const min = getProductMin(part);
+    if (min !== null) {
+      results.push({ name: part, min });
+    } else if (part.length > 2) {
+      results.push({ name: part, min: null });
+    }
+  });
+  return results;
+}
+
+function parseBudgetNum(budStr) {
+  if (!budStr) return null;
+  const n = parseFloat((budStr || '').replace(/[$,\s]/g, ''));
+  return isNaN(n) ? null : n;
+}
+
+function productSplitHtml(channelText, budgetStr, label) {
+  const prods = parseChannelSplits(channelText);
+  const totalBudget = parseBudgetNum(budgetStr);
+  if (!prods.length && totalBudget === null) return '';
+
+  const knownProds = prods.filter(p => p.min !== null);
+  const unknownProds = prods.filter(p => p.min === null);
+  const totalMins = knownProds.reduce((s, p) => s + p.min, 0);
+  const flex = totalBudget !== null ? totalBudget - totalMins : null;
+  const underBudget = flex !== null && flex < 0;
+
+  let rows = '';
+  knownProds.forEach(p => {
+    rows += `<tr>
+      <td class="s-prod">${esc(p.name)}</td>
+      <td class="s-min">$${p.min.toLocaleString()} min</td>
+    </tr>`;
+  });
+  unknownProds.forEach(p => {
+    rows += `<tr>
+      <td class="s-prod">${esc(p.name)} <span class="s-note">(custom rate)</span></td>
+      <td class="s-min">—</td>
+    </tr>`;
+  });
+
+  if (flex !== null && !underBudget && totalMins > 0) {
+    rows += `<tr>
+      <td class="s-prod" style="color:var(--accent)">Flex / campaign spend</td>
+      <td class="s-flex">$${Math.round(flex).toLocaleString()}</td>
+    </tr>`;
+  }
+
+  if (totalBudget !== null && totalMins > 0) {
+    rows += `<tr style="background:var(--gray-50)">
+      <td class="s-prod s-total"><strong>Total</strong></td>
+      <td class="s-total"><strong class="${underBudget ? 'split-warn' : 'split-ok'}">$${totalBudget.toLocaleString()} ${underBudget ? '⚠ below minimums ($'+totalMins.toLocaleString()+' needed)' : '✓'}</strong></td>
+    </tr>`;
+  }
+
+  if (!rows) return '';
+
+  return `<div class="split-wrap">
+    <div class="split-hdr">${esc(label)} — Product Allocation Suggestion</div>
+    <table class="split-tbl">
+      <tr style="background:var(--gray-100)"><td style="font-size:10px;font-weight:700;color:var(--gray-400);padding:5px 8px">Product</td><td style="font-size:10px;font-weight:700;color:var(--gray-400);padding:5px 8px;white-space:nowrap">Monthly Min / Spend</td></tr>
+      ${rows}
+    </table>
+    ${underBudget ? `<div style="font-size:11px;color:#D97706;margin-top:8px">⚠ Combined product minimums ($${totalMins.toLocaleString()}) exceed the stated budget of $${totalBudget.toLocaleString()}. Adjust the channel mix or increase the budget before presenting.</div>` : ''}
+  </div>`;
+}
+
+// ── Content generators ─────────────────────────────────────────────────────
+function subtitle(d) {
+  const t = d.campaignTypes || [];
+  if (t.includes('Competitive disruption or conquest')) return (d.client||'Client') + ' Market Disruption Digital Strategy';
+  if (t.includes('New location or business launch')) return (d.client||'Client') + ' Launch + Awareness Digital Strategy';
+  if (t.includes('Lead generation / direct response')) return (d.client||'Client') + ' Performance Digital Strategy';
+  if (t.includes('Seasonal or time-sensitive push')) return (d.client||'Client') + ' Seasonal Campaign Strategy';
+  return (d.client||'Client') + ' Digital Marketing Strategy';
+}
+
+function oppHeadline(d) {
+  if (d.moment) {
+    const first = d.moment.split(/[.!?]/)[0].trim();
+    if (first.length >= 15 && first.length <= 85) return first;
+  }
+  const t = d.campaignTypes || [];
+  if (t.includes('Competitive disruption or conquest')) return 'A Market Shift Opens a Window';
+  if (t.includes('New location or business launch')) return (d.geo || 'This Market') + ' Needs ' + (d.client || 'Something New');
+  return (d.geo || 'This Market') + ' Has a Gap Worth Filling';
+}
+
+function oppBullets(d) {
+  const b = [];
+  if (d.moment) {
+    d.moment.split(/[.!?]/).filter(s => s.trim().length > 20).slice(0, 2).forEach(s => b.push(s.trim()));
+  }
+  if (d.timing && d.timing.length) d.timing.forEach(t => b.push(t));
+  if (d.competitors) b.push('Competitive landscape: ' + d.competitors.split('\n')[0].substring(0, 110));
+  if (d.urgency) {
+    const first = d.urgency.split(/[.!?]/)[0].trim();
+    if (first.length > 10) b.push(first);
+  }
+  if (!b.length) {
+    b.push('Define the market gap or competitive pressure specific to this client');
+    b.push('Explain why this moment — not next quarter — is the right time to advertise');
+    b.push('Name what the client loses if a competitor establishes themselves first');
+  }
+  return b.slice(0, 5);
+}
+
+function objective(d) {
+  const c = d.client || '[Client]', g = d.geo ? ' in ' + d.geo : '';
+  const t = d.campaignTypes || [];
+  if (t.includes('Competitive disruption or conquest'))
+    return `Turn market disruption into new customer growth for ${c} before competitors fill the gap${g}.`;
+  if (t.includes('New location or business launch'))
+    return `Establish ${c} as the trusted, go-to option${g} before competitors can define the category.`;
+  if (t.includes('Lead generation / direct response'))
+    return `Drive qualified leads for ${c}${g} by reaching consumers at peak intent.`;
+  const a = d.a1name || 'target consumers';
+  return `Position ${c} as the clear, trusted choice for ${a}${g}.`;
+}
+
+function whoReaching(d) {
+  if (d.a1who) {
+    const first = d.a1who.split(/[.!?]/)[0].trim();
+    if (d.has2 && d.a2name) return first + ' + ' + d.a2name;
+    return first;
+  }
+  if (d.a1name) return d.a1name + (d.has2 && d.a2name ? ' and ' + d.a2name : '');
+  return '[Define your target audience in Step 3]';
+}
+
+function successMetrics(d) {
+  const chs = d.channels || [], t = d.campaignTypes || [];
+  const m = new Set();
+  if (chs.includes('SEM / Google Search')) m.add('Branded + category search lift');
+  if (chs.includes('Paid Social — Meta')) m.add('Video engagement · Social follower growth');
+  if (chs.includes('Programmatic Display') || chs.includes('Programmatic Video')) m.add('Brand awareness lift · Direction requests');
+  if (chs.includes('Connected TV')) m.add('Reach + frequency on streaming');
+  if (chs.includes('Local Service Ads')) m.add('Pay-per-lead conversions');
+  if (chs.includes('Targeted Email')) m.add('Open rate · Click-through · List engagement');
+  if (t.includes('Lead generation / direct response')) { m.add('Form submissions'); m.add('Phone calls / appointments'); }
+  m.add('Website traffic');
+  return [...m].join(' · ');
+}
+
+function framingLine(d) {
+  const t = d.campaignTypes || [], c = d.client || '', g = d.geo || 'this market';
+  if (t.includes('Competitive disruption or conquest')) return 'Turning Market Uncertainty Into ' + c + '\'s Opportunity';
+  if (t.includes('New location or business launch')) return 'Introducing ' + c + ' to ' + g;
+  if (d.coreMes) {
+    const s = d.coreMes.split(/[.!?]/)[0].trim();
+    if (s.length >= 15 && s.length <= 75) return s;
+  }
+  return null;
+}
+
+function chRole(ch) {
+  const r = {
+    'Programmatic Display': 'Behavior-targeted brand visibility + retargeting',
+    'Programmatic Video': 'High-impact video awareness across web + app',
+    'Native Advertising': 'Editorial-style content integration — builds trust, not just clicks',
+    'Connected TV': 'Streaming TV reach — brand presence in the living room',
+    'YouTube': 'Video storytelling + in-market interest targeting',
+    'Paid Social — Meta': 'Community storytelling, education, trust-building on Facebook + Instagram',
+    'Paid Social — Reddit': 'Research-intent audience in category-relevant communities',
+    'Local Display': 'Trusted local context on timesfreepress.com — display, newsletter, section sponsorship',
+    'Branded Content Package': 'Sponsored editorial content on timesfreepress.com — brand storytelling in a trusted news environment',
+    'SEM / Google Search': 'High-intent in-market search capture + conversion',
+    'Local Service Ads': 'Pay-per-lead local service discovery on Google',
+    'Audio': 'Streaming audio + podcast adjacency — reach during commute and downtime',
+    'Digital OOH': 'High-visibility digital billboard placements in target geography',
+    'Targeted Email': 'Direct reach to curated third-party audiences via email',
+    'O&O / Local News': 'Trusted local context on timesfreepress.com — display, newsletter, section sponsorship',
+    'Print / Replica': 'High-trust reach with CTFP print + digital replica audience',
+  };
+  return r[ch] || 'Strategic reach + engagement';
+}
+
+function chMin(ch) {
+  const mins = {
+    'Programmatic Display': '$799/mo min',
+    'Programmatic Video': '$799/mo min',
+    'Native Advertising': '$1,000/mo min',
+    'Connected TV': '$1,500/mo min',
+    'YouTube': '$999/mo min',
+    'Paid Social — Meta': '$799/mo min',
+    'Paid Social — Reddit': '$1,500/mo min',
+    'Local Display': 'custom quote',
+    'Branded Content Package': 'custom quote',
+    'SEM / Google Search': '$799/mo min',
+    'Local Service Ads': '$500/mo min',
+    'Audio': '$1,300/mo min',
+    'Digital OOH': '$1,000/mo min',
+    'Targeted Email': '$1,500/mo min',
+    'O&O / Local News': 'from $649/mo',
+    'Print / Replica': 'custom rate',
+  };
+  return mins[ch] || '';
+}
+
+function chStages(ch, d) {
+  const aud = d.a1name || 'target audience';
+  const geo = d.geo || 'target geography';
+  const c = d.client || 'the brand';
+  const diff = (d.diff || c).split(/[.!]/)[0].trim().substring(0, 60);
+  const kw = d.keywords ? d.keywords.split(/[,\n]/).slice(0,3).map(s=>s.trim()).filter(Boolean).join(' · ') : '[category] + location searches';
+
+  const map = {
+    'Programmatic Display': [
+      { stage:'Awareness / Top', hl:'Now serving ' + geo, det:`Behavior-based audience segments · ${aud} interest signals · Contextual placement near relevant content · $799/mo minimum` },
+      { stage:'Consideration / Mid', hl:diff || 'Why choose us', det:`Contextual keyword targeting · Category-adjacent content · Competitor location geofencing · Message: what sets ${c} apart` },
+      { stage:'Retargeting / Action', hl:'Ready when you are', det:`60–90 day retargeting window · Website visitors + engaged social users · Location page traffic · CTA-forward creative` },
+    ],
+    'Programmatic Video': [
+      { stage:'Awareness / Top', hl:'First impression at scale', det:`Pre-roll + outstream across premium inventory · ${aud} behavioral + demographic targeting · 15–30 sec brand story · $799/mo minimum` },
+      { stage:'Consideration / Mid', hl:'Show them what makes ${c} different', det:`Longer form outstream (30–60 sec) · "Why us" narrative · Provider or product walkthrough · Mid-funnel interest targeting` },
+      { stage:'Retargeting', hl:'Re-engage warm viewers', det:`Retarget users who watched 50%+ of previous video · Sequential messaging from intro to CTA · Overlap with display retargeting pool` },
+    ],
+    'Native Advertising': [
+      { stage:'Awareness / Top', hl:'Content-first discovery', det:`Editorial placement on premium news and lifestyle sites · Headline + image format that reads like content, not an ad · ${aud} interest targeting · $1,000/mo min` },
+      { stage:'Education / Mid', hl:diff || 'The story behind the brand', det:`Longer-form educational content · What-to-know articles · "Why choose local / independent" angle · Trust-building before the ask` },
+      { stage:'Intent / Action', hl:'Reach in-market researchers', det:`In-market category audiences · Comparison intent signals · Near-category editorial adjacency · Direct CTA to contact or visit` },
+    ],
+    'Connected TV': [
+      { stage:'Awareness / Top', hl:'Brand in the living room', det:`Streaming TV inventory via Trade Desk or Paramount · ${aud} household targeting · 15–30 sec non-skippable spot · $1,500/mo minimum` },
+      { stage:'Reach Extension', hl:'Extend beyond linear TV', det:`Cord-cutter + cord-never households · OTT apps (Hulu, Peacock, Tubi, etc.) · Complement broadcast if client is already on TV` },
+      { stage:'Frequency + Recall', hl:'Repeat exposure builds memory', det:`4–7 frequency target for CTV · Coordinate creative with Display and Social to reinforce the message across screens · Measure brand lift where available` },
+    ],
+    'YouTube': [
+      { stage:'Awareness / Top', hl:'Tell the brand story in 30 seconds', det:`Pre-roll + in-stream · ${aud} demographic + in-market category targeting · First 5 seconds must hook before skip option · $999/mo minimum` },
+      { stage:'Consideration / Mid', hl:'Show, don\'t tell', det:`"Why choose ${c}" content · Provider or location walkthrough · Educational explainer format · Longer skippable format for engaged viewers` },
+      { stage:'Retargeting', hl:'Re-engage viewers who almost converted', det:`Retarget 50%+ viewers + website visitors · Sequential messaging: brand story → specific service → CTA · Overlay with Display retargeting` },
+    ],
+    'Paid Social — Meta': [
+      { stage:'Awareness / Top', hl:'Introducing ' + c, det:`Brand intro to ${aud} on Facebook + Instagram · Interest, behavioral, and lookalike targeting · Community-focused video and imagery — real people, real places · $799/mo min` },
+      { stage:'Education / Mid', hl:diff || 'What makes us different', det:`Service education content · Owner or provider story · Carousel format showing differentiators · Build familiarity before asking for action` },
+      { stage:'Trust & Action', hl:'Community proof closes the loop', det:`30-day site retargeting · Conversion-optimized creative · Real testimonials + social proof · Lead gen form ads for low-friction response` },
+    ],
+    'Paid Social — Reddit': [
+      { stage:'Contextual', hl:'Meet them where they research', det:`Category-relevant subreddits · Local geographic communities · Industry and topic communities where ${aud} asks questions · $799/mo minimum` },
+      { stage:'Keyword / Intent', hl:'Show up in the comparison thread', det:`Keywords: competitor names, "[category] alternative," "[problem] help" · Research-intent threads · Problem-aware audience targeting` },
+      { stage:'Tone', hl:'Less ad-y, more helpful', det:`Reddit audiences reject blatant advertising. Lead with value: "If you're dealing with [problem], here's what we'd recommend." Direct, useful, not salesy.` },
+    ],
+    'SEM / Google Search': [
+      { stage:'High Intent', hl:'Capture in-market searches now', det:`${kw} · Exact + phrase match for highest-intent terms · Location-qualified queries · $799/mo minimum` },
+      { stage:'Competitor / Category', hl:'Conquest + alternative searches', det:`Competitor brand terms · "[Category] alternative" queries · "Near me" + location intent · Comparison keywords` },
+      { stage:'Brand', hl:c + ' branded terms', det:`Always-on branded campaign · Protect demand created by Display and Social · Capture bottom-of-funnel intent before competitors do` },
+    ],
+    'Local Service Ads': [
+      { stage:'Discovery', hl:'Show up at the top of local search', det:`Google Guaranteed badge builds instant trust · Pay-per-lead model — only pay when someone contacts · ${d.geo || 'Local'} service area targeting · $500/mo minimum` },
+      { stage:'Intent Match', hl:'High-intent queries only', det:`Eligibility tied to service category — verify ${d.industry || 'this industry'} qualifies · Connects directly to phone calls or messages · Strongest performer for "near me" queries` },
+      { stage:'Reputation Loop', hl:'Reviews feed the algorithm', det:`LSA ranking factors include review count and rating · Review Management product ($199/mo) pairs well here · Ask every customer to leave a Google review` },
+    ],
+    'Audio': [
+      { stage:'Awareness / Top', hl:'Reach commuters and multitaskers', det:`Streaming audio (Spotify, Pandora, iHeart) + podcast adjacency · ${aud} lifestyle + interest targeting · 30-sec spot format · $1,300/mo minimum` },
+      { stage:'Frequency / Mid', hl:'Same message, different moment', det:`Audio reinforces Display and Social messaging at a different point of day · Genre and mood targeting aligns context with message · Local geographic targeting` },
+      { stage:'Companion Display', hl:'Visual reinforcement at click', det:`Most streaming audio platforms include a companion display banner · Use consistent imagery from your other ad creative · Syncs message across audio and visual formats` },
+    ],
+    'Digital OOH': [
+      { stage:'Awareness / Top', hl:'Unmissable in the target geography', det:`Digital billboard + screen placements in ${geo} · Drive-time and high-traffic location targeting · Bold, simple creative — 3 seconds or less to deliver the message · $1,000/mo minimum` },
+      { stage:'Contextual', hl:'Right place, right moment', det:`Proximity targeting near competitor locations, client's location, or key traffic corridors · Retail-adjacent screens for retail categories · Complement with Search to capture intent created by OOH exposure` },
+      { stage:'Brand Reinforcement', hl:'You\'ve seen us everywhere', det:`OOH + Digital = surround effect · Same visual identity across screens builds memory structure · Works best when combined with at least one digital channel for click-through measurement` },
+    ],
+    'Targeted Email': [
+      { stage:'Awareness / Intro', hl:'Introduce the brand to a warm list', det:`Third-party curated list targeting ${aud} demographics + interests · HTML email with strong header image · Brand story first send — not a hard offer · $1,500/mo minimum` },
+      { stage:'Education / Mid', hl:'Nurture before the ask', det:`Service spotlight or helpful content · What ${c} offers that competitors don't · Build familiarity across 2–3 touches before the CTA send` },
+      { stage:'Conversion', hl:'Convert the most engaged', det:`Offer or strong CTA to highest-engagement recipients · Clear single action (call, book, visit) · Match landing page to email message exactly — no generic homepages` },
+    ],
+    'O&O / Local News': [
+      { stage:'Awareness / Top', hl:'Local context, trusted placement', det:`timesfreepress.com readers · Category interest + behavioral targeting · News adjacency builds brand credibility · Options: display, newsletter sponsorship, section sponsorship` },
+      { stage:'Consideration / Mid', hl:'Reach active local readers', det:`Section targeting (Business, Local, Health, Sports) · Desktop + mobile placements · High-value Chattanooga and surrounding county segments` },
+      { stage:'Retargeting', hl:'Stay top of mind across sessions', det:`Retarget CTFP readers who visited client site · Reinforce brand across subsequent sessions · Newsletter sponsorship offers direct-to-inbox placement` },
+    ],
+    'Local Display': [
+      { stage:'Awareness / Top', hl:'Local context, trusted placement', det:`timesfreepress.com readers · Category interest + behavioral targeting · News adjacency builds brand credibility · Custom quote — options include display, newsletter sponsorship, section sponsorship` },
+      { stage:'Consideration / Mid', hl:'Reach active local readers', det:`Section targeting (Business, Local, Health, Sports) · Desktop + mobile placements · High-value Chattanooga and surrounding county segments` },
+      { stage:'Retargeting', hl:'Stay top of mind across sessions', det:`Retarget CTFP readers who visited client site · Reinforce brand across subsequent sessions · Newsletter sponsorship offers direct-to-inbox placement` },
+    ],
+    'Branded Content Package': [
+      { stage:'Brand Story', hl:'Tell the full story in a trusted environment', det:`Sponsored editorial content on timesfreepress.com · Longer format than display — room to explain the brand, the people, the difference · Custom pricing` },
+      { stage:'Content Formats', hl:'Multiple ways to tell the story', det:`Article-style sponsored content · Video + article combinations · Social amplification of published content · Photographer/videographer options available` },
+      { stage:'Build Note', hl:'Define the package scope', det:`Branded content can include: sponsored articles, video features, sponsored newsletters, social posts. Define the deliverables and timeline before presenting pricing.` },
+    ],
+    'Print / Replica': [
+      { stage:'Brand Trust', hl:'Trusted by the local community', det:`CTFP print + digital replica audience · Older, established local readership with high community influence · Full-page, half-page, or section fronts available` },
+      { stage:'Targeting', hl:'Section placement matters', det:`Align ad placement to relevant sections (Business, Health, Local, Sports) · Replica readers are digitally engaged — consider QR code or URL CTA` },
+      { stage:'Complement', hl:'Print + Digital = full local coverage', det:`Print provides trust and awareness; pair with Display or Search to capture digital response · Don't run print in isolation — always include a digital component to track lift` },
+    ],
+  };
+
+  return map[ch] || [
+    { stage:'Awareness', hl:'Brand introduction', det:`Reach ${aud} in ${geo} with top-of-funnel messaging` },
+    { stage:'Consideration', hl:'Deepen the message', det:`Mid-funnel content focused on what sets ${c} apart` },
+    { stage:'Action', hl:'Drive conversion', det:`Bottom-funnel retargeting · Direct response creative · Clear call to action` },
+  ];
+}
+
+function mesRationale(d) {
+  const c = d.client || 'This client';
+  const aud = d.a1name ? d.a1name.toLowerCase() : 'the target audience';
+  const tone = d.tone.length ? d.tone.join(', ').toLowerCase() : 'focused and strategic';
+  const diff = d.diff || 'what makes this client genuinely different';
+  const mes = d.coreMes || 'the core insight about this client';
+  return `${c}'s campaign is built around a single insight: ${mes.toLowerCase().replace(/\.$/, '')}. That thread runs through every touchpoint — from the first Display impression to the Search ad someone sees when they're ready to act.\n\nThe tone is ${tone}. ${aud.charAt(0).toUpperCase() + aud.slice(1)} don't need to be sold — they need to recognize that ${diff.toLowerCase().replace(/\.$/, '')}. Every piece of creative should make that recognition fast and effortless.`;
+}
+
+function mesSlideExtras(d) {
+  const mes = d.coreMes || '';
+  const diff = d.diff || '';
+  const c = d.client || 'the brand';
+  const tone = d.tone || [];
+
+  // Suggested headline
+  let headline = '';
+  if (mes) {
+    const clean = mes.replace(/^["']|["']$/g, '').trim();
+    if (clean.length < 60) headline = clean;
+    else headline = clean.split(/[.!?]/)[0].trim().substring(0, 70);
+  }
+  if (!headline && diff) {
+    headline = diff.split(/[.!?]/)[0].trim().substring(0, 70);
+  }
+  if (!headline) headline = `Why ${c} is different from everyone else in this market`;
+
+  // Suggested visual direction
+  let visual = '';
+  if (tone.includes('Warm and community-focused') || tone.includes('Personal and approachable')) {
+    visual = 'Real people — staff, owners, or customers — in recognizable local settings. Avoid generic stock photography. Authentic over polished.';
+  } else if (tone.includes('Bold and disruptive')) {
+    visual = 'High-contrast, confident creative. Strong typography. Clear contrast vs. competitors. Avoid anything that looks like a category generic.';
+  } else if (tone.includes('Trustworthy and stable')) {
+    visual = 'Clean, professional imagery that signals credibility. Real locations, real team. Consistency across formats matters more than flash.';
+  } else if (tone.includes('Educational and expert')) {
+    visual = 'Proof-forward visuals — credentials, results, specifics. Charts, process visuals, or "behind the scenes" of what makes them good at what they do.';
+  } else {
+    visual = 'Lead with what makes this client specific to this place — local photography, real people, familiar surroundings. Avoid national brand templates.';
+  }
+
+  // Suggested CTA
+  let cta = 'Call or book now';
+  const types = d.campaignTypes || [];
+  const chs = d.channels || [];
+  if (types.includes('Lead generation / direct response') || types.includes('Strictly leads / Google Ads only')) {
+    cta = 'Get a free estimate · Call today · Schedule online';
+  } else if (chs.includes('SEM / Google Search') || chs.includes('Local Service Ads')) {
+    cta = 'Call now · Get directions · Book an appointment';
+  } else if (types.includes('New location or business launch')) {
+    cta = 'We\'re open · Visit us · Find us in [location]';
+  } else if (types.includes('Brand awareness / market presence')) {
+    cta = 'Learn more · See what we offer · Find your [location] location';
+  }
+
+  let html = '';
+  if (headline) html += `<div class="cb2" style="margin-top:16px"><div class="cb2-lbl">Suggested Slide Headline</div>${draft(headline)}</div>`;
+  html += `<div class="cb2" style="margin-top:12px"><div class="cb2-lbl">Visual Direction</div><div class="cb2-val" style="font-size:12px;line-height:1.6">${esc(visual)}</div></div>`;
+  html += `<div class="cb2" style="margin-top:12px"><div class="cb2-lbl">Suggested CTA</div><div class="cb2-val" style="font-size:12px;line-height:1.6">${esc(cta)}</div></div>`;
+  return html;
+}
+
+function invType(d) {
+  if (d.budType === 'phased') return 'Phased launch — channels activate in stages';
+  if (d.budType === 'options') return 'Option-based — each tier adds strategic capability';
+  return 'Single recommendation';
+}
+
+function invContent(d) {
+  let tbl = '';
+  let splits = '';
+
+  if (d.budType === 'phased' && d.phases.length) {
+    tbl = `<table class="bud-tbl"><tr><th>Phase</th><th>Channels / Products</th><th>Monthly Budget</th></tr>
+      ${d.phases.map((p,i) => `<tr><td><strong>Phase ${i+1}</strong></td><td>${esc(p.ch||'—')}</td><td>${esc(p.bu||'—')}</td></tr>`).join('')}
+    </table>`;
+    d.phases.forEach((p, i) => {
+      if (p.ch || p.bu) {
+        splits += productSplitHtml(p.ch, p.bu, 'Phase ' + (i+1));
+      }
+    });
+  } else if (d.budType === 'options' && d.opts.length) {
+    tbl = `<table class="bud-tbl"><tr><th>Option</th><th>What It Includes</th><th>Monthly Total</th></tr>
+      ${d.opts.map((o,i) => `<tr><td><strong>Option ${i+1}</strong></td><td>${esc(o.ch||'—')}</td><td>${esc(o.bu||'—')}</td></tr>`).join('')}
+    </table>`;
+    d.opts.forEach((o, i) => {
+      if (o.ch || o.bu) {
+        splits += productSplitHtml(o.ch, o.bu, 'Option ' + (i+1));
+      }
+    });
+  } else if (d.budType === 'single') {
+    tbl = `<table class="bud-tbl"><tr><th>Channel(s)</th><th>Monthly Total</th></tr>
+      <tr><td>${esc(d.sinCh||'—')}</td><td>${esc(d.sinBu||'—')}</td></tr></table>`;
+    splits = productSplitHtml(d.sinCh, d.sinBu, 'Recommendation');
+  } else {
+    tbl = `<div class="cb2-val draft">Budget range: ${esc(d.budget || '[Not specified]')} — structure TBD based on channel mix.</div>`;
+  }
+
+  const notes = d.budNotes ? `<div class="cb2" style="margin-top:14px"><div class="cb2-lbl">Additional Notes</div><div class="cb2-val">${esc(d.budNotes)}</div></div>` : '';
+
+  return `<div class="cb2">${tbl}</div>
+    ${splits}
+    ${notes}
+    ${note("Each option or phase should unlock a new strategic capability — not just more spend. Never label tiers Good / Better / Best. Product minimums shown above are Flypaper rate card minimums — budget must clear those before any flex spend is available.")}`;
+}
+</script>
+</body>
+</html>
